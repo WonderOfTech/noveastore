@@ -1,0 +1,29 @@
+name: build
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: microsoft/setup-msbuild@v2
+
+      - uses: nuget/setup-nuget@v2
+
+      - name: Khôi phục gói NuGet
+        run: nuget restore WebThoiTrang.sln
+
+      # Hai file bí mật bị gitignore; tạo từ bản mẫu (giá trị rỗng) để build qua
+      - name: Tạo file cấu hình từ bản mẫu
+        shell: pwsh
+        run: |
+          Copy-Item WebThoiTrang/ConnectionStrings.example.config WebThoiTrang/ConnectionStrings.config
+          Copy-Item WebThoiTrang/Secrets.example.config WebThoiTrang/Secrets.config
+
+      - name: Build Release
+        run: msbuild WebThoiTrang.sln /p:Configuration=Release /v:minimal /nologo

@@ -9,7 +9,7 @@ using System.Web;
 
 namespace WebThoiTrang.Areas.Admin.Controllers
 {
-    public class SanPhamController : Controller
+    public class SanPhamController : AdminBaseController
     {
         private WebThoiTrangEntities db = new WebThoiTrangEntities();
         private const int CoTrang = 10;

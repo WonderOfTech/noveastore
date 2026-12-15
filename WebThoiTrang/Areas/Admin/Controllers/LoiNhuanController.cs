@@ -10,7 +10,7 @@ using WebThoiTrang.Models;
 
 namespace WebThoiTrang.Areas.Admin.Controllers
 {
-    public class LoiNhuanController : Controller
+    public class LoiNhuanController : AdminBaseController
     {
         private WebThoiTrangEntities db = new WebThoiTrangEntities();
 

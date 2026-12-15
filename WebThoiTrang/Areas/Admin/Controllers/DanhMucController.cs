@@ -10,7 +10,7 @@ using WebThoiTrang.Models;
 
 namespace WebThoiTrang.Areas.Admin.Controllers
 {
-    public class DanhMucController : Controller
+    public class DanhMucController : AdminBaseController
     {
         private WebThoiTrangEntities db = new WebThoiTrangEntities();
 
