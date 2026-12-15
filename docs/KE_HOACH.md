@@ -41,7 +41,7 @@ Trạng thái: `Chờ` · `Đang làm` · `PR mở` · `Xong` · `Chặn`
 | T02 | Bảo mật đăng nhập & cấu hình Release | 1 | Nặng | T00 | `Web.config` | Chờ |
 | T03 | Thanh toán: IPN, tự hủy đơn treo, tách controller | 1 | Nặng | T00 | `GioHangController.cs` | Chờ |
 | T12 | Design system + layout chung | 1 | Thiết kế | T00 | `_Layout.cshtml`, `noveastore.css` | Đã có PR (chờ duyệt) |
-| T13DB | Thay đổi CSDL cho mọi tính năng mới | 1 | Nặng | T00 | `WebQuanAo.edmx` | Chờ |
+| T13DB | Thay đổi CSDL cho mọi tính năng mới | 1 | Nặng | T00 | `WebQuanAo.edmx` | PR mở |
 | T04 | Lọc & sắp xếp sản phẩm | 2 | Vừa | T12, T13DB | — | Chờ |
 | T05 | Phí vận chuyển + mã giảm giá (khách + admin) | 2 | Nặng | T03, T13DB | `GioHangController.cs` (sau T03) | Chờ |
 | T06 | Đánh giá sản phẩm (khách + admin duyệt) | 2 | Vừa | T13DB | — | Chờ |
@@ -196,6 +196,10 @@ Trạng thái: `Chờ` · `Đang làm` · `PR mở` · `Xong` · `Chặn`
 | 15/12/2026 | T12: `_CustomerLayout.cshtml` viết lại thành layout lồng (tiêu đề, breadcrumb) trên `_Layout`; chưa trang nào dùng | Tệp cũ chỉ là đoạn CSS đặt nhầm chỗ; T14–T17 chọn dùng hay không |
 | 15/12/2026 | T12: trang `/Home/StyleGuide` tự kiểm tra `AuthHelper.LaAdmin()` (chưa đăng nhập → đăng nhập; không phải admin → `KhongCoQuyen`) | Chỉ admin xem được, không cần thêm khu vực/bộ lọc mới |
 | 15/12/2026 | T12: header lưới 3 cột (logo \| menu giữa \| icon) ở ≥992px; tiêu đề h1–h3 dùng Playfair Display | Menu căn giữa thật sự dù độ dài tên người dùng khác nhau |
+| 15/12/2026 | T13DB: tên entity set/navigation mới thêm hậu tố `s` (`YeuThichs`, `MaGiamGias`…) | Khớp cách đặt tên sẵn có (`DonHangs`, `SanPhams`); EDMX sửa tay vì designer không chạy từ CLI |
+| 15/12/2026 | T13DB: `DonHang.MaGiamGiaApDung` lưu chuỗi mã, không phải khóa ngoại | Đơn cũ giữ nguyên mã đã dùng kể cả khi admin sửa/xóa mã giảm giá |
+| 15/12/2026 | T13DB: thêm `CHECK (DaDung <= SoLuong)` cho `MaGiamGia`, `SoSao` kiểu `INT`, `FK_DanhGia_DonHang` là `NO ACTION` | Chặn dùng quá lượt ở tầng CSDL; tránh `byte` trong C#; SQL Server cấm nhiều đường cascade |
+| 15/12/2026 | T13DB: EF không lấy giá trị mặc định của CSDL — code tính năng phải tự gán `NgayTao`/`NgayGui`; đơn mới có `TamTinh = 0` cho tới khi T05 xong | EF6 gửi giá trị mặc định của C# khi insert |
 
 ## 9. Vấn đề phát sinh
 

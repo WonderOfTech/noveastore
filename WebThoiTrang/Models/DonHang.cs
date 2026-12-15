@@ -18,6 +18,7 @@ namespace WebThoiTrang.Models
         public DonHang()
         {
             this.ChiTietDonHangs = new HashSet<ChiTietDonHang>();
+            this.DanhGias = new HashSet<DanhGia>();
         }
     
         public int MaDonHang { get; set; }
@@ -32,9 +33,16 @@ namespace WebThoiTrang.Models
         public string GhiChu { get; set; }
         public System.DateTime NgayDatHang { get; set; }
         public string TrangThaiDonHang { get; set; }
+        public decimal TamTinh { get; set; }
+        public decimal PhiVanChuyen { get; set; }
+        public decimal GiamGia { get; set; }
+        public string MaGiamGiaApDung { get; set; }
+        public Nullable<System.DateTime> NgayThanhToan { get; set; }
     
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<ChiTietDonHang> ChiTietDonHangs { get; set; }
         public virtual NguoiDung NguoiDung { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<DanhGia> DanhGias { get; set; }
     }
 }
