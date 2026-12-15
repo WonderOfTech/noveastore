@@ -179,7 +179,7 @@ Trạng thái: `Chờ` · `Đang làm` · `PR mở` · `Xong` · `Chặn`
 - [ ] Điền `SmtpPassword` (App Password Gmail) vào `Secrets.config` nếu muốn thử email.
 - [ ] Duyệt thêm gói MSTest cho T19 (có/không).
 - [ ] Quyết định có cho **đặt hàng không cần đăng nhập** (T10) hay không.
-- [ ] Duyệt định hướng màu/phông của T12 (agent sẽ gửi ảnh style guide trong PR).
+- [x] Duyệt định hướng màu/phông của T12 — **đã duyệt 15/12/2026** (agent vẫn gửi ảnh style guide trong PR).
 
 ## 8. Nhật ký quyết định
 
@@ -188,6 +188,8 @@ Trạng thái: `Chờ` · `Đang làm` · `PR mở` · `Xong` · `Chặn`
 | 15/12/2026 | Repo mới **không mang lịch sử git** của repo cũ | Lịch sử cũ chứa khóa bí mật thật |
 | 15/12/2026 | Giữ ASP.NET MVC 5 / EF6 Database-First | Đồ án đã ổn định, build sạch; viết lại tốn công, rủi ro cao |
 | 15/12/2026 | Gộp mọi thay đổi CSDL vào một task (T13DB) | EDMX là file sinh tự động, sửa song song sẽ xung đột |
+| 15/12/2026 | Duyệt hướng thiết kế T12: nền trắng ngà/be nhạt, nhấn hồng đất, tiêu đề serif, thân Inter | Chủ dự án duyệt |
+| 15/12/2026 | Worktree của agent đặt tại `.worktrees/<task>` (bỏ qua bằng `.git/info/exclude`) | Phiên agent mở chung thư mục gốc; tránh đụng nhánh của nhau |
 
 ## 9. Vấn đề phát sinh
 
