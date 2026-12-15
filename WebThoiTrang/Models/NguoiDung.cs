@@ -19,6 +19,8 @@ namespace WebThoiTrang.Models
         {
             this.DonHangs = new HashSet<DonHang>();
             this.GioHangs = new HashSet<GioHang>();
+            this.DanhGias = new HashSet<DanhGia>();
+            this.YeuThichs = new HashSet<YeuThich>();
         }
     
         public int MaNguoiDung { get; set; }
@@ -36,5 +38,9 @@ namespace WebThoiTrang.Models
         public virtual ICollection<DonHang> DonHangs { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<GioHang> GioHangs { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<DanhGia> DanhGias { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<YeuThich> YeuThichs { get; set; }
     }
 }

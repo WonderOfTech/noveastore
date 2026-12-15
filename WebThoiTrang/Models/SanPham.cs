@@ -19,6 +19,8 @@ namespace WebThoiTrang.Models
         {
             this.BienTheSanPhams = new HashSet<BienTheSanPham>();
             this.HinhAnhSanPhams = new HashSet<HinhAnhSanPham>();
+            this.DanhGias = new HashSet<DanhGia>();
+            this.YeuThichs = new HashSet<YeuThich>();
         }
     
         public int MaSanPham { get; set; }
@@ -28,6 +30,8 @@ namespace WebThoiTrang.Models
         public int MaDanhMuc { get; set; }
         public bool TrangThai { get; set; }
         public System.DateTime NgayTao { get; set; }
+        public Nullable<decimal> GiaGoc { get; set; }
+        public int LuotXem { get; set; }
     
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<BienTheSanPham> BienTheSanPhams { get; set; }
@@ -40,5 +44,9 @@ namespace WebThoiTrang.Models
         public virtual DanhMuc DanhMuc { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<HinhAnhSanPham> HinhAnhSanPhams { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<DanhGia> DanhGias { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<YeuThich> YeuThichs { get; set; }
     }
 }

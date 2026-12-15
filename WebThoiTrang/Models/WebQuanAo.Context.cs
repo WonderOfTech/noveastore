@@ -35,5 +35,10 @@ namespace WebThoiTrang.Models
         public virtual DbSet<NguoiDung> NguoiDungs { get; set; }
         public virtual DbSet<SanPham> SanPhams { get; set; }
         public virtual DbSet<sysdiagram> sysdiagrams { get; set; }
+        public virtual DbSet<CauHinh> CauHinhs { get; set; }
+        public virtual DbSet<DanhGia> DanhGias { get; set; }
+        public virtual DbSet<LienHe> LienHes { get; set; }
+        public virtual DbSet<MaGiamGia> MaGiamGias { get; set; }
+        public virtual DbSet<YeuThich> YeuThichs { get; set; }
     }
 }

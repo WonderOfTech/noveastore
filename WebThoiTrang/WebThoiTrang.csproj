@@ -192,10 +192,16 @@
     <Compile Include="Models\BienTheSanPham.cs">
       <DependentUpon>WebQuanAo.tt</DependentUpon>
     </Compile>
+    <Compile Include="Models\CauHinh.cs">
+      <DependentUpon>WebQuanAo.tt</DependentUpon>
+    </Compile>
     <Compile Include="Models\ChiTietDonHang.cs">
       <DependentUpon>WebQuanAo.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\ChiTietGioHang.cs">
+      <DependentUpon>WebQuanAo.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\DanhGia.cs">
       <DependentUpon>WebQuanAo.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\DanhMuc.cs">
@@ -211,6 +217,12 @@
     <Compile Include="Models\HinhAnhSanPham.cs">
       <DependentUpon>WebQuanAo.tt</DependentUpon>
     </Compile>
+    <Compile Include="Models\LienHe.cs">
+      <DependentUpon>WebQuanAo.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\MaGiamGia.cs">
+      <DependentUpon>WebQuanAo.tt</DependentUpon>
+    </Compile>
     <Compile Include="Models\LuaChonBienThe.cs" />
     <Compile Include="Models\TrangThaiDon.cs" />
     <Compile Include="Models\NguoiDung.cs">
@@ -220,6 +232,9 @@
       <DependentUpon>WebQuanAo.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\sysdiagram.cs">
+      <DependentUpon>WebQuanAo.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\YeuThich.cs">
       <DependentUpon>WebQuanAo.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\viewmodel\HomeProductVM.cs" />
