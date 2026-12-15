@@ -40,7 +40,7 @@ Trạng thái: `Chờ` · `Đang làm` · `PR mở` · `Xong` · `Chặn`
 | T01 | Dọn mã thừa + Dispose + CI build | 1 | Nhẹ | T00 | `.csproj` (xóa dòng) | Chờ |
 | T02 | Bảo mật đăng nhập & cấu hình Release | 1 | Nặng | T00 | `Web.config` | Chờ |
 | T03 | Thanh toán: IPN, tự hủy đơn treo, tách controller | 1 | Nặng | T00 | `GioHangController.cs` | Chờ |
-| T12 | Design system + layout chung | 1 | Thiết kế | T00 | `_Layout.cshtml`, `noveastore.css` | Chờ |
+| T12 | Design system + layout chung | 1 | Thiết kế | T00 | `_Layout.cshtml`, `noveastore.css` | Đã có PR (chờ duyệt) |
 | T13DB | Thay đổi CSDL cho mọi tính năng mới | 1 | Nặng | T00 | `WebQuanAo.edmx` | Chờ |
 | T04 | Lọc & sắp xếp sản phẩm | 2 | Vừa | T12, T13DB | — | Chờ |
 | T05 | Phí vận chuyển + mã giảm giá (khách + admin) | 2 | Nặng | T03, T13DB | `GioHangController.cs` (sau T03) | Chờ |
@@ -190,6 +190,12 @@ Trạng thái: `Chờ` · `Đang làm` · `PR mở` · `Xong` · `Chặn`
 | 15/12/2026 | Gộp mọi thay đổi CSDL vào một task (T13DB) | EDMX là file sinh tự động, sửa song song sẽ xung đột |
 | 15/12/2026 | Duyệt hướng thiết kế T12: nền trắng ngà/be nhạt, nhấn hồng đất, tiêu đề serif, thân Inter | Chủ dự án duyệt |
 | 15/12/2026 | Worktree của agent đặt tại `.worktrees/<task>` (bỏ qua bằng `.git/info/exclude`) | Phiên agent mở chung thư mục gốc; tránh đụng nhánh của nhau |
+| 15/12/2026 | T12: **xóa `Content/Site.css`**, thay bằng `Content/css/noveastore.css` (cả trong csproj và `BundleConfig`) | Là phần dư của mẫu MVC mặc định, chỉ bó `~/Content/css` mà không view nào render; luật `input,select,textarea{max-width:280px}` còn gây hại cho form |
+| 15/12/2026 | T12: giữ alias cũ `--brand`, `--brand-dark`, `--ink`, `--muted`, `--line`, `--surface`, `--page` trong `noveastore.css` | Để trang con chưa thiết kế lại (T14–T17) tự đổi tông mà không vỡ; xóa alias khi T14–T17 xong |
+| 15/12/2026 | T12: `Home/Index.cshtml` vẫn giữ `<style>` riêng (nền xanh/tím `--nv-blue`) | Nội dung trang con thuộc T14, T12 không thiết kế lại |
+| 15/12/2026 | T12: `_CustomerLayout.cshtml` viết lại thành layout lồng (tiêu đề, breadcrumb) trên `_Layout`; chưa trang nào dùng | Tệp cũ chỉ là đoạn CSS đặt nhầm chỗ; T14–T17 chọn dùng hay không |
+| 15/12/2026 | T12: trang `/Home/StyleGuide` tự kiểm tra `AuthHelper.LaAdmin()` (chưa đăng nhập → đăng nhập; không phải admin → `KhongCoQuyen`) | Chỉ admin xem được, không cần thêm khu vực/bộ lọc mới |
+| 15/12/2026 | T12: header lưới 3 cột (logo \| menu giữa \| icon) ở ≥992px; tiêu đề h1–h3 dùng Playfair Display | Menu căn giữa thật sự dù độ dài tên người dùng khác nhau |
 
 ## 9. Vấn đề phát sinh
 

@@ -1,0 +1,57 @@
+﻿@* Thẻ sản phẩm dùng chung. Dùng: @Html.Partial("_TheSanPham", TheSanPhamVM.Tu(sanPham)) trong lưới .nv-product-grid *@
+@model WebThoiTrang.Models.ViewModel.TheSanPhamVM
+@if (Model != null)
+{
+    string urlChiTiet = Url.Action("ChiTiet", "SanPham", new { area = "", id = Model.MaSanPham });
+    <article class="nv-card-sp@(Model.HetHang ? " is-soldout" : "")">
+        <div class="nv-card-sp__media">
+            <img class="nv-card-sp__img"
+                 src="@Url.Content(Model.AnhDaiDien)"
+                 alt="@Model.TenSanPham"
+                 loading="lazy" />
+            @if (Model.HetHang || Model.LaMoi || Model.CoGiamGia)
+            {
+                <div class="nv-card-sp__badges">
+                    @if (Model.HetHang)
+                    {
+                        <span class="nv-badge nv-badge--soldout">Hết hàng</span>
+                    }
+                    else
+                    {
+                        if (Model.CoGiamGia)
+                        {
+                            <span class="nv-badge nv-badge--sale">-@(Model.PhanTramGiam)%</span>
+                        }
+                        if (Model.LaMoi)
+                        {
+                            <span class="nv-badge nv-badge--new">Mới</span>
+                        }
+                    }
+                </div>
+            }
+        </div>
+        <div class="nv-card-sp__body">
+            @if (!string.IsNullOrWhiteSpace(Model.TenDanhMuc))
+            {
+                <p class="nv-card-sp__cat">@Model.TenDanhMuc</p>
+            }
+            <h3 class="nv-card-sp__title">
+                <a href="@urlChiTiet">@Model.TenSanPham</a>
+            </h3>
+            <p class="nv-card-sp__price">
+                @if (Model.GiaBan > 0)
+                {
+                    <span class="nv-price@(Model.CoGiamGia ? " nv-price--sale" : "")">@Model.GiaBan.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("vi-VN")) ₫</span>
+                    if (Model.CoGiamGia)
+                    {
+                        <span class="nv-price-old"><span class="visually-hidden">Giá gốc </span>@Model.GiaGoc.Value.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("vi-VN")) ₫</span>
+                    }
+                }
+                else
+                {
+                    <span class="nv-muted">Liên hệ</span>
+                }
+            </p>
+        </div>
+    </article>
+}
