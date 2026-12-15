@@ -1,0 +1,22 @@
+﻿@* Đường dẫn phân cấp. Dùng: @Html.Partial("_Breadcrumb", new List<MucBreadcrumbVM> { new MucBreadcrumbVM("Trang chủ", Url.Action("Index","Home")), new MucBreadcrumbVM("Váy") }) *@
+@model System.Collections.Generic.IList<WebThoiTrang.Models.ViewModel.MucBreadcrumbVM>
+@if (Model != null && Model.Count > 0)
+{
+    <nav aria-label="Đường dẫn">
+        <ol class="breadcrumb">
+            @for (int i = 0; i < Model.Count; i++)
+            {
+                var muc = Model[i];
+                bool laCuoi = i == Model.Count - 1 || string.IsNullOrEmpty(muc.Url);
+                if (laCuoi)
+                {
+                    <li class="breadcrumb-item active" aria-current="page">@muc.Ten</li>
+                }
+                else
+                {
+                    <li class="breadcrumb-item"><a href="@muc.Url">@muc.Ten</a></li>
+                }
+            }
+        </ol>
+    </nav>
+}
