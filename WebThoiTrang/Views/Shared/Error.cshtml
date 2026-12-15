@@ -1,13 +1,25 @@
-﻿<!DOCTYPE html>
-<html>
+﻿@model System.Web.Mvc.HandleErrorInfo
+@{
+    Layout = null;
+    Response.StatusCode = 500;
+}
+<!DOCTYPE html>
+<html lang="vi">
 <head>
-    <meta name="viewport" content="width=device-width" />
-    <title>Error</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Đã xảy ra lỗi - NOVEASTORE</title>
+    <link rel="stylesheet" href="@Url.Content("~/Content/bootstrap.min.css")" />
 </head>
-<body>
-    <hgroup>
-        <h1>Error.</h1>
-        <h2>An error occurred while processing your request.</h2>
-    </hgroup>
+<body class="bg-light">
+    @* Không dùng _Layout: nếu chính layout gây lỗi thì trang lỗi vẫn hiển thị được. Không in chi tiết lỗi. *@
+    <main class="container min-vh-100 d-flex flex-column justify-content-center align-items-center text-center py-5">
+        <p class="text-uppercase text-secondary small mb-2">NOVEASTORE</p>
+        <p class="display-4 fw-semibold mb-2">500</p>
+        <h1 class="h4 mb-3">Đã xảy ra lỗi</h1>
+        <p class="text-secondary mb-4">Hệ thống đang gặp sự cố tạm thời. Vui lòng thử lại sau ít phút.</p>
+        <a class="btn btn-dark px-4 py-2" href="@Url.Content("~/")">Về trang chủ</a>
+    </main>
 </body>
 </html>

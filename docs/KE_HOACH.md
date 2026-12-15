@@ -38,7 +38,7 @@ Trạng thái: `Chờ` · `Đang làm` · `PR mở` · `Xong` · `Chặn`
 |---|---|---|---|---|---|---|
 | T00 | Nền tảng repo, tách bí mật, tài liệu | 0 | PM | — | — | Xong |
 | T01 | Dọn mã thừa + Dispose + CI build | 1 | Nhẹ | T00 | `.csproj` (xóa dòng) | Chờ |
-| T02 | Bảo mật đăng nhập & cấu hình Release | 1 | Nặng | T00 | `Web.config` | Chờ |
+| T02 | Bảo mật đăng nhập & cấu hình Release | 1 | Nặng | T00 | `Web.config` | PR mở |
 | T03 | Thanh toán: IPN, tự hủy đơn treo, tách controller | 1 | Nặng | T00 | `GioHangController.cs` | Chờ |
 | T12 | Design system + layout chung | 1 | Thiết kế | T00 | `_Layout.cshtml`, `noveastore.css` | Đã có PR (chờ duyệt) |
 | T13DB | Thay đổi CSDL cho mọi tính năng mới | 1 | Nặng | T00 | `WebQuanAo.edmx` | Chờ |
@@ -196,6 +196,8 @@ Trạng thái: `Chờ` · `Đang làm` · `PR mở` · `Xong` · `Chặn`
 | 15/12/2026 | T12: `_CustomerLayout.cshtml` viết lại thành layout lồng (tiêu đề, breadcrumb) trên `_Layout`; chưa trang nào dùng | Tệp cũ chỉ là đoạn CSS đặt nhầm chỗ; T14–T17 chọn dùng hay không |
 | 15/12/2026 | T12: trang `/Home/StyleGuide` tự kiểm tra `AuthHelper.LaAdmin()` (chưa đăng nhập → đăng nhập; không phải admin → `KhongCoQuyen`) | Chỉ admin xem được, không cần thêm khu vực/bộ lọc mới |
 | 15/12/2026 | T12: header lưới 3 cột (logo \| menu giữa \| icon) ở ≥992px; tiêu đề h1–h3 dùng Playfair Display | Menu căn giữa thật sự dù độ dài tên người dùng khác nhau |
+| 15/12/2026 | T02: mật khẩu plaintext cũ chỉ còn được chấp nhận **một lần** để băm lại BCrypt ngay khi đăng nhập; `MatKhauHelper.KiemTra` chỉ nhận BCrypt | Bỏ đường so khớp plaintext vĩnh viễn mà không khóa người dùng cũ |
+| 15/12/2026 | T02: giới hạn đăng nhập sai 5 lần/15 phút theo (tên đăng nhập + IP) bằng `MemoryCache` trong tiến trình | Không cần gói mới; chấp nhận bộ đếm mất khi khởi động lại ứng dụng (một máy chủ) |
 
 ## 9. Vấn đề phát sinh
 
@@ -203,3 +205,9 @@ Trạng thái: `Chờ` · `Đang làm` · `PR mở` · `Xong` · `Chặn`
 
 | Ngày | Người phát hiện | Vấn đề | Đề xuất |
 |---|---|---|---|
+| 15/12/2026 | T02 | `GioHangController`: `[HttpGet] Xoa` xóa dòng giỏ hàng qua GET | T03 chuyển sang POST + `[ValidateAntiForgeryToken]` |
+| 15/12/2026 | T02 | `GioHangController`: `[HttpGet] ThanhToanZaloPay` và `[HttpGet] VNPayReturn` gọi `SaveChanges` (đánh dấu đã thanh toán) trong action GET | T03 chuyển xác nhận sang IPN/callback có kiểm chữ ký; trang return chỉ hiển thị |
+| 15/12/2026 | T02 | `TaiKhoan/GuiMaQuenMatKhauAjax` trả "Không tìm thấy tài khoản…" → lộ tài khoản có tồn tại | Trả thông báo chung + giới hạn số lần gửi mã |
+| 15/12/2026 | T02 | Callback Google/Facebook đưa `ex.Message`/nội dung lỗi Facebook vào `TempData` hiển thị cho người dùng | Ghi log phía máy chủ, hiển thị thông báo chung |
+| 15/12/2026 | T02 | Chưa có giới hạn theo IP trên mọi tên đăng nhập (dò mật khẩu rải nhiều tài khoản) và chưa có HSTS | Thêm giới hạn theo IP; bật HSTS khi đã chạy HTTPS thật |
+| 15/12/2026 | T02 | `HoSo/DoiMatKhau` dùng `MatKhauHelper.KiemTra` (chỉ BCrypt): tài khoản còn plaintext đang giữ cookie cũ phải đăng nhập lại một lần trước khi đổi mật khẩu | Chấp nhận (CSDL hiện có 0 tài khoản plaintext theo `database/90_bao_cao_mat_khau_plaintext.sql`) |
