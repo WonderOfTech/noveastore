@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Linq;
@@ -43,25 +43,12 @@ namespace WebThoiTrang.Controllers
             if (!ModelState.IsValid)
                 return View(vm);
 
-            string taiKhoan = (vm.TenDangNhap ?? "").Trim();
-            var nguoiDung = db.NguoiDungs.FirstOrDefault(u => u.TenDangNhap == taiKhoan || u.Email == taiKhoan);
-
-            if (nguoiDung == null || !MatKhauHelper.KiemTra(vm.MatKhau, nguoiDung.MatKhau))
+            NguoiDung nguoiDung;
+            string loi = XacThucDangNhap(vm, out nguoiDung);
+            if (loi != null)
             {
-                ModelState.AddModelError("", "Tên đăng nhập/Email hoặc mật khẩu không đúng.");
+                ModelState.AddModelError("", loi);
                 return View(vm);
-            }
-
-            if (!nguoiDung.TrangThai)
-            {
-                ModelState.AddModelError("", "Tài khoản này đang bị khóa. Vui lòng liên hệ quản trị viên.");
-                return View(vm);
-            }
-
-            if (!MatKhauHelper.LaHashBCrypt(nguoiDung.MatKhau))
-            {
-                nguoiDung.MatKhau = MatKhauHelper.Bam(vm.MatKhau);
-                db.SaveChanges();
             }
 
             AuthHelper.DangNhap(Response, nguoiDung, vm.GhiNho);
@@ -89,23 +76,11 @@ namespace WebThoiTrang.Controllers
                 return Json(new { success = false, message = loiDauTien });
             }
 
-            string taiKhoan = (vm.TenDangNhap ?? "").Trim();
-            var nguoiDung = db.NguoiDungs.FirstOrDefault(u => u.TenDangNhap == taiKhoan || u.Email == taiKhoan);
-
-            if (nguoiDung == null || !MatKhauHelper.KiemTra(vm.MatKhau, nguoiDung.MatKhau))
+            NguoiDung nguoiDung;
+            string loi = XacThucDangNhap(vm, out nguoiDung);
+            if (loi != null)
             {
-                return Json(new { success = false, message = "Tên đăng nhập/Email hoặc mật khẩu không đúng." });
-            }
-
-            if (!nguoiDung.TrangThai)
-            {
-                return Json(new { success = false, message = "Tài khoản này đang bị khóa. Vui lòng liên hệ quản trị viên." });
-            }
-
-            if (!MatKhauHelper.LaHashBCrypt(nguoiDung.MatKhau))
-            {
-                nguoiDung.MatKhau = MatKhauHelper.Bam(vm.MatKhau);
-                db.SaveChanges();
+                return Json(new { success = false, message = loi });
             }
 
             AuthHelper.DangNhap(Response, nguoiDung, vm.GhiNho);
@@ -128,6 +103,55 @@ namespace WebThoiTrang.Controllers
                 hoVaTen = nguoiDung.HoVaTen,
                 isAdmin = string.Equals(nguoiDung.VaiTro, AuthHelper.VaiTroAdmin, StringComparison.OrdinalIgnoreCase)
             });
+        }
+
+        private const string ThongBaoSaiDangNhap = "Tên đăng nhập/Email hoặc mật khẩu không đúng.";
+
+        /// <summary>
+        /// Xác thực chung cho mọi action đăng nhập. Trả về null nếu hợp lệ, ngược lại là
+        /// thông báo lỗi. Sai mật khẩu và không có tài khoản cho cùng một thông báo và đều
+        /// bị đếm vào giới hạn, nên không lộ tài khoản có tồn tại hay không.
+        /// </summary>
+        private string XacThucDangNhap(DangNhapVM vm, out NguoiDung nguoiDung)
+        {
+            nguoiDung = null;
+            string taiKhoan = (vm.TenDangNhap ?? "").Trim();
+            string ip = Request.UserHostAddress;
+
+            if (GioiHanDangNhapHelper.DangBiChan(taiKhoan, ip))
+                return GioiHanDangNhapHelper.ThongBaoBiChan;
+
+            var timThay = db.NguoiDungs.FirstOrDefault(u => u.TenDangNhap == taiKhoan || u.Email == taiKhoan);
+
+            bool dungMatKhau = false;
+            string hashMoi = null;
+            if (timThay == null)
+                MatKhauHelper.KiemTraGia(vm.MatKhau);
+            else
+                dungMatKhau = MatKhauHelper.KiemTraVaNangCap(vm.MatKhau, timThay.MatKhau, out hashMoi);
+
+            if (!dungMatKhau)
+            {
+                GioiHanDangNhapHelper.GhiNhanThatBai(taiKhoan, ip);
+                return GioiHanDangNhapHelper.DangBiChan(taiKhoan, ip)
+                    ? GioiHanDangNhapHelper.ThongBaoBiChan
+                    : ThongBaoSaiDangNhap;
+            }
+
+            GioiHanDangNhapHelper.XoaBoDem(taiKhoan, ip);
+
+            // Mật khẩu cũ lưu plaintext: băm lại ngay để plaintext không còn trong DB.
+            if (hashMoi != null)
+            {
+                timThay.MatKhau = hashMoi;
+                db.SaveChanges();
+            }
+
+            if (!timThay.TrangThai)
+                return "Tài khoản này đang bị khóa. Vui lòng liên hệ quản trị viên.";
+
+            nguoiDung = timThay;
+            return null;
         }
 
         [HttpGet]

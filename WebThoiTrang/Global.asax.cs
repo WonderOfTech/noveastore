@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
+using System.Web.Helpers;
 using System.Web.Mvc;
 using System.Web.Optimization;
 using System.Web.Routing;
@@ -18,6 +19,25 @@ namespace WebThoiTrang
             FilterConfig.RegisterGlobalFilters(GlobalFilters.Filters);
             RouteConfig.RegisterRoutes(RouteTable.Routes);
             BundleConfig.RegisterBundles(BundleTable.Bundles);
+
+            // Bỏ header X-AspNetMvc-Version (không lộ phiên bản MVC).
+            MvcHandler.DisableMvcResponseHeader = true;
+            // X-Frame-Options đã được thêm cho mọi response trong Web.config;
+            // tắt bản anti-forgery tự thêm để không bị trùng header ("SAMEORIGIN, SAMEORIGIN").
+            AntiForgeryConfig.SuppressXFrameOptionsHeader = true;
+        }
+
+        protected void Application_PreSendRequestHeaders(object sender, EventArgs e)
+        {
+            // Header "Server" do IIS thêm, không gỡ được bằng Web.config.
+            try
+            {
+                Response.Headers.Remove("Server");
+            }
+            catch (PlatformNotSupportedException)
+            {
+                // Pipeline Classic không cho sửa header; bỏ qua.
+            }
         }
 
         protected void Application_PostAuthenticateRequest(object sender, EventArgs e)
