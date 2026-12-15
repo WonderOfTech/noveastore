@@ -18,6 +18,7 @@ namespace WebThoiTrang
             FilterConfig.RegisterGlobalFilters(GlobalFilters.Filters);
             RouteConfig.RegisterRoutes(RouteTable.Routes);
             BundleConfig.RegisterBundles(BundleTable.Bundles);
+            WebThoiTrang.Helpers.ThanhToanHelper.BatDauHenGio();
         }
 
         protected void Application_PostAuthenticateRequest(object sender, EventArgs e)

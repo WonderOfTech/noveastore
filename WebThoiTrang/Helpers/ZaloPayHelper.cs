@@ -25,6 +25,47 @@ namespace WebThoiTrang.Helpers
         private static string Key1 =>
             ConfigurationManager.AppSettings["ZaloPayKey1"];
 
+        // Key2 chỉ dùng để xác thực callback ZaloPay gửi về
+        private static string Key2 =>
+            ConfigurationManager.AppSettings["ZaloPayKey2"];
+
+        // ZaloPay cho phép link sống từ 5 phút; giữ tối đa 15 phút như trước
+        private const int ThoiHanToiThieuGiay = 300;
+        private const int ThoiHanToiDaGiay = 900;
+
+        // Khóa Session lưu mã giao dịch / URL QR của một đơn (dùng chung GioHang và ThanhToan)
+        public static string KhoaSession(int maDonHang)
+        {
+            return "ZaloPay_" + maDonHang;
+        }
+
+        // app_trans_id có dạng yyMMdd_maDonHang_xxxxxxxx (xem TaoMaGiaoDich)
+        public static int LayMaDonHang(string maGiaoDich)
+        {
+            string[] phan = (maGiaoDich ?? "").Split('_');
+            int maDonHang;
+            return phan.Length >= 2 && int.TryParse(phan[1], out maDonHang)
+                ? maDonHang : 0;
+        }
+
+        public static bool LaAppIdCuaShop(string appId)
+        {
+            return !string.IsNullOrWhiteSpace(AppId) &&
+                   string.Equals(AppId.Trim(), (appId ?? "").Trim(), StringComparison.Ordinal);
+        }
+
+        // Callback: mac = HMAC-SHA256(Key2, data), data là chuỗi JSON nguyên văn ZaloPay gửi
+        public static bool XacThucCallback(string data, string mac)
+        {
+            if (string.IsNullOrWhiteSpace(Key2) ||
+                string.IsNullOrEmpty(data) ||
+                string.IsNullOrWhiteSpace(mac))
+                return false;
+
+            string macDung = TaoChuKy(data, Key2.Trim());
+            return VNPayHelper.SoSanhChuKy(macDung, mac.Trim().ToLowerInvariant());
+        }
+
         private static string KiemTraCauHinh()
         {
             if (string.IsNullOrWhiteSpace(AppId) ||
@@ -65,7 +106,9 @@ namespace WebThoiTrang.Helpers
             int maDonHang,
             int maKhach,
             decimal tongTien,
-            string maGiaoDich)
+            string maGiaoDich,
+            string callbackUrl,
+            TimeSpan thoiGianConLai)
         {
             KiemTraCauHinh();
 
@@ -84,6 +127,10 @@ namespace WebThoiTrang.Helpers
             string appUser = maKhach.ToString();
             string embedData = "{}";
             string item = "[]";
+
+            int thoiHanGiay = (int)Math.Min(
+                ThoiHanToiDaGiay,
+                Math.Max(ThoiHanToiThieuGiay, thoiGianConLai.TotalSeconds));
 
             string data = string.Join("|",
                 AppId,
@@ -105,6 +152,8 @@ namespace WebThoiTrang.Helpers
                 { "bank_code", "zalopayapp" },
                 { "embed_data", embedData },
                 { "item", item },
+                { "expire_duration_seconds", thoiHanGiay.ToString(CultureInfo.InvariantCulture) },
+                { "callback_url", callbackUrl },
                 { "mac", TaoChuKy(data, Key1) }
             };
 

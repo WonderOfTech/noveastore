@@ -39,7 +39,7 @@ Trạng thái: `Chờ` · `Đang làm` · `PR mở` · `Xong` · `Chặn`
 | T00 | Nền tảng repo, tách bí mật, tài liệu | 0 | PM | — | — | Xong |
 | T01 | Dọn mã thừa + Dispose + CI build | 1 | Nhẹ | T00 | `.csproj` (xóa dòng) | Chờ |
 | T02 | Bảo mật đăng nhập & cấu hình Release | 1 | Nặng | T00 | `Web.config` | Chờ |
-| T03 | Thanh toán: IPN, tự hủy đơn treo, tách controller | 1 | Nặng | T00 | `GioHangController.cs` | Chờ |
+| T03 | Thanh toán: IPN, tự hủy đơn treo, tách controller | 1 | Nặng | T00 | `GioHangController.cs` | Đã có PR (chờ duyệt) |
 | T12 | Design system + layout chung | 1 | Thiết kế | T00 | `_Layout.cshtml`, `noveastore.css` | Đã có PR (chờ duyệt) |
 | T13DB | Thay đổi CSDL cho mọi tính năng mới | 1 | Nặng | T00 | `WebQuanAo.edmx` | Chờ |
 | T04 | Lọc & sắp xếp sản phẩm | 2 | Vừa | T12, T13DB | — | Chờ |
@@ -196,6 +196,8 @@ Trạng thái: `Chờ` · `Đang làm` · `PR mở` · `Xong` · `Chặn`
 | 15/12/2026 | T12: `_CustomerLayout.cshtml` viết lại thành layout lồng (tiêu đề, breadcrumb) trên `_Layout`; chưa trang nào dùng | Tệp cũ chỉ là đoạn CSS đặt nhầm chỗ; T14–T17 chọn dùng hay không |
 | 15/12/2026 | T12: trang `/Home/StyleGuide` tự kiểm tra `AuthHelper.LaAdmin()` (chưa đăng nhập → đăng nhập; không phải admin → `KhongCoQuyen`) | Chỉ admin xem được, không cần thêm khu vực/bộ lọc mới |
 | 15/12/2026 | T12: header lưới 3 cột (logo \| menu giữa \| icon) ở ≥992px; tiêu đề h1–h3 dùng Playfair Display | Menu căn giữa thật sự dù độ dài tên người dùng khác nhau |
+| 15/12/2026 | T03: đơn VNPay/ZaloPay/QR/Bank chưa thanh toán quá `PhutGiuDonOnline` phút (mặc định 30) bị tự hủy, hoàn kho; chạy khi mở danh sách đơn (khách/admin) và Timer 5 phút | Tránh giữ kho vô thời hạn khi khách bỏ dở thanh toán; không thêm thư viện lập lịch |
+| 15/12/2026 | T03: tiền về (IPN/callback) sau khi đơn đã tự hủy vẫn ghi "Đã thanh toán" trên đơn "Đã hủy" và báo thành công cho cổng | Không mất dấu tiền thật; admin lọc đơn Đã hủy + Đã thanh toán để hoàn tiền thủ công. Link VNPay/ZaloPay hết hạn theo hạn giữ đơn để hạn chế trường hợp này |
 
 ## 9. Vấn đề phát sinh
 
@@ -203,3 +205,5 @@ Trạng thái: `Chờ` · `Đang làm` · `PR mở` · `Xong` · `Chặn`
 
 | Ngày | Người phát hiện | Vấn đề | Đề xuất |
 |---|---|---|---|
+| 15/12/2026 | T03 | Khi triển khai cần khai báo URL IPN `https://<tên miền>/ThanhToan/VNPayIpn` trong trang merchant VNPay; với localhost VNPay không gọi được IPN | Chủ dự án cấu hình khi có tên miền thật |
+| 15/12/2026 | T03 | Đơn QR/Bank cũng bị tự hủy nếu admin không xác nhận đã nhận tiền trong `PhutGiuDonOnline` phút | Admin xác nhận chuyển khoản sớm, hoặc tăng `PhutGiuDonOnline` |

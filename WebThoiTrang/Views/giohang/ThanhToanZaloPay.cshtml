@@ -105,7 +105,7 @@
         }
 
         <div class="zlp-qr">
-            <img src="@Url.Action("AnhQRZaloPay", "GioHang", new { maDonHang = Model.MaDonHang })"
+            <img src="@Url.Action("AnhQRZaloPay", "ThanhToan", new { maDonHang = Model.MaDonHang })"
                  alt="Mã QR thanh toán ZaloPay"
                  class="img-fluid" />
         </div>
@@ -150,7 +150,7 @@
             </ol>
         </div>
 
-        @using (Html.BeginForm("KiemTraZaloPay", "GioHang", FormMethod.Post))
+        @using (Html.BeginForm("KiemTraZaloPay", "ThanhToan", FormMethod.Post))
         {
             @Html.AntiForgeryToken()
 

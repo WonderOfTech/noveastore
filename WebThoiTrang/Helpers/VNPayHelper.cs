@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.Configuration;
@@ -9,10 +9,30 @@ using System.Text;
 
 namespace WebThoiTrang.Helpers
 {
+    // Kết quả đọc phản hồi VNPay (trang return trên trình duyệt hoặc IPN gọi từ máy chủ VNPay)
+    public class PhanHoiVNPay
+    {
+        public bool ChuKyHopLe { get; set; }
+        public int MaDonHang { get; set; }
+        public string ResponseCode { get; set; }
+        public string TransactionStatus { get; set; }
+
+        // vnp_Amount = số tiền VND x 100
+        public long SoTienNhan100 { get; set; }
+
+        public bool ThanhCong
+        {
+            get { return ResponseCode == "00" && TransactionStatus == "00"; }
+        }
+    }
+
     public static class VNPayHelper
     {
         private const string DefaultSandboxUrl =
             "https://sandbox.vnpaytest.vn/paymentv2/vpcpay.html";
+
+        // VNPay mặc định giữ link thanh toán 15 phút
+        private const int SoPhutLinkThanhToan = 15;
 
         private static string TmnCode =>
             ConfigurationManager.AppSettings["VnpTmnCode"];
@@ -35,18 +55,30 @@ namespace WebThoiTrang.Helpers
                 && !string.IsNullOrWhiteSpace(HashSecret);
         }
 
+        // VNPay so sánh số tiền theo đơn vị x100, làm tròn VND giống lúc tạo URL
+        public static long QuyDoiSoTien(decimal tongTien)
+        {
+            return (long)Math.Round(tongTien, 0) * 100L;
+        }
+
+        // hanThanhToan: giờ máy chủ; link VNPay hết hạn sớm hơn để không nhận tiền cho đơn đã bị tự hủy
         public static string TaoUrlThanhToan(
             int maDonHang,
             decimal tongTien,
             string returnUrl,
-            string ipAddress)
+            string ipAddress,
+            DateTime hanThanhToan)
         {
             if (!DaCauHinh())
                 throw new InvalidOperationException(
                     "Chưa cấu hình VnpTmnCode và VnpHashSecret.");
 
             DateTime gioVN = DateTime.UtcNow.AddHours(7);
-            long soTienNhan100 = (long)Math.Round(tongTien, 0) * 100L;
+            DateTime hetHanVN = hanThanhToan.ToUniversalTime().AddHours(7);
+            if (hetHanVN > gioVN.AddMinutes(SoPhutLinkThanhToan))
+                hetHanVN = gioVN.AddMinutes(SoPhutLinkThanhToan);
+
+            long soTienNhan100 = QuyDoiSoTien(tongTien);
             string txnRef = maDonHang + "_" + gioVN.ToString("yyyyMMddHHmmss");
             string ip = ChuanHoaIp(ipAddress);
 
@@ -56,6 +88,7 @@ namespace WebThoiTrang.Helpers
                 { "vnp_Command", "pay" },
                 { "vnp_CreateDate", gioVN.ToString("yyyyMMddHHmmss") },
                 { "vnp_CurrCode", "VND" },
+                { "vnp_ExpireDate", hetHanVN.ToString("yyyyMMddHHmmss") },
                 { "vnp_IpAddr", ip },
                 { "vnp_Locale", "vn" },
                 { "vnp_OrderInfo", "Thanh toan don hang " + maDonHang },
@@ -72,24 +105,21 @@ namespace WebThoiTrang.Helpers
             return PaymentUrl + "?" + queryString + "&vnp_SecureHash=" + secureHash;
         }
 
-        public static bool XacThucChuKy(
-            NameValueCollection query,
-            out int maDonHang,
-            out string responseCode,
-            out string transactionStatus,
-            out long soTienVnd)
+        // Dùng chung cho VNPayReturn và VNPayIpn: kiểm chữ ký trước, rồi mới đọc mã đơn / số tiền
+        public static PhanHoiVNPay DocPhanHoi(NameValueCollection query)
         {
-            maDonHang = 0;
-            responseCode = "";
-            transactionStatus = "";
-            soTienVnd = 0;
+            var kq = new PhanHoiVNPay
+            {
+                ResponseCode = "",
+                TransactionStatus = ""
+            };
 
             if (!DaCauHinh() || query == null)
-                return false;
+                return kq;
 
             string receivedHash = query["vnp_SecureHash"];
             if (string.IsNullOrWhiteSpace(receivedHash))
-                return false;
+                return kq;
 
             var vnpParams = new SortedList<string, string>(StringComparer.Ordinal);
             foreach (string key in query.AllKeys)
@@ -108,21 +138,35 @@ namespace WebThoiTrang.Helpers
             string rawData = TaoChuoiQuery(vnpParams);
             string expectedHash = TaoHmacSha512(HashSecret.Trim(), rawData);
 
-            if (!string.Equals(expectedHash, receivedHash, StringComparison.OrdinalIgnoreCase))
-                return false;
+            if (!SoSanhChuKy(expectedHash, receivedHash.Trim().ToLowerInvariant()))
+                return kq;
 
-            responseCode = query["vnp_ResponseCode"] ?? "";
-            transactionStatus = query["vnp_TransactionStatus"] ?? "";
+            kq.ChuKyHopLe = true;
+            kq.ResponseCode = query["vnp_ResponseCode"] ?? "";
+            kq.TransactionStatus = query["vnp_TransactionStatus"] ?? "";
 
             string txnRef = query["vnp_TxnRef"] ?? "";
-            string maDonText = txnRef.Split('_')[0];
-            int.TryParse(maDonText, out maDonHang);
+            int maDonHang;
+            if (int.TryParse(txnRef.Split('_')[0], out maDonHang))
+                kq.MaDonHang = maDonHang;
 
             long amountNhan100;
             if (long.TryParse(query["vnp_Amount"], out amountNhan100))
-                soTienVnd = amountNhan100 / 100L;
+                kq.SoTienNhan100 = amountNhan100;
 
-            return maDonHang > 0;
+            return kq;
+        }
+
+        // So sánh thời gian hằng để không lộ chữ ký qua thời gian phản hồi
+        internal static bool SoSanhChuKy(string a, string b)
+        {
+            if (a == null || b == null || a.Length != b.Length)
+                return false;
+
+            int khac = 0;
+            for (int i = 0; i < a.Length; i++)
+                khac |= a[i] ^ b[i];
+            return khac == 0;
         }
 
         private static string TaoChuoiQuery(SortedList<string, string> data)
