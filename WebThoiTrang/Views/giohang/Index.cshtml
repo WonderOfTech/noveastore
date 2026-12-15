@@ -138,6 +138,9 @@
         .nv-cart-page .cart-delete {
             display: inline-block;
             margin-top: 10px;
+            padding: 0;
+            border: 0;
+            background: none;
             font-size: 13px;
             color: #e54865;
             text-decoration: none;
@@ -511,16 +514,17 @@
                                             @thanhTien.ToString("N0") đ
                                         </div>
 
-                                        <a href="@Url.Action(
-                                            "Xoa",
-                                            "GioHang",
-                                            new { maBienThe = bienThe.MaBienThe })"
-                                           class="cart-delete"
-                                           onclick="return confirm('Bạn muốn xóa sản phẩm này khỏi giỏ hàng?');">
-
-                                            <i class="fa-solid fa-trash-can me-1"></i>
-                                            Xóa
-                                        </a>
+                                        @using (Html.BeginForm("Xoa", "GioHang", FormMethod.Post, new { @class = "d-inline" }))
+                                        {
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="maBienThe" value="@bienThe.MaBienThe" />
+                                            <button type="submit"
+                                                    class="cart-delete"
+                                                    onclick="return confirm('Bạn muốn xóa sản phẩm này khỏi giỏ hàng?');">
+                                                <i class="fa-solid fa-trash-can me-1"></i>
+                                                Xóa
+                                            </button>
+                                        }
 
                                     </div>
 

@@ -86,6 +86,8 @@ namespace WebThoiTrang.Areas.Admin.Controllers
         // GET: DonHangs
         public ActionResult Index(string trangThai, string tuKhoa)
         {
+            WebThoiTrang.Helpers.ThanhToanHelper.HuyDonQuaHanAnToan();
+
             ViewBag.TongDonHang = db.DonHangs.Count();
             ViewBag.SoGiaoThanhCong = db.DonHangs.Count(d => d.TrangThaiDonHang == "Đã hoàn thành" || d.TrangThaiDonHang == "Đã giao");
             ViewBag.SoDonChoXuLy = db.DonHangs.Count(d => d.TrangThaiDonHang == "Chờ xác nhận" || d.TrangThaiDonHang == "Đang chờ xử lý");

@@ -63,7 +63,7 @@
         <div class="d-flex justify-content-center flex-wrap gap-2">
             @if (daCauHinh)
             {
-                using (Html.BeginForm("ChuyenHuongVNPay", "GioHang", FormMethod.Post))
+                using (Html.BeginForm("ChuyenHuongVNPay", "ThanhToan", FormMethod.Post))
                 {
                     @Html.AntiForgeryToken()
                     @Html.Hidden("maDonHang", Model.MaDonHang)
@@ -74,7 +74,7 @@
             }
             else
             {
-                using (Html.BeginForm("XacNhanVNPayMoPhong", "GioHang", FormMethod.Post))
+                using (Html.BeginForm("XacNhanVNPayMoPhong", "ThanhToan", FormMethod.Post))
                 {
                     @Html.AntiForgeryToken()
                     @Html.Hidden("maDonHang", Model.MaDonHang)

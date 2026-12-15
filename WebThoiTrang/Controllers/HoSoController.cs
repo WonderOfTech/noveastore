@@ -133,6 +133,8 @@ namespace WebThoiTrang.Controllers
         // GET: /HoSo/DonHang?trangThai=...&trang=1
         public ActionResult DonHang(string trangThai, int trang = 1)
         {
+            ThanhToanHelper.HuyDonQuaHanAnToan();
+
             var nd = NguoiDungHienTai();
             if (nd == null) return BuocDangXuat();
             if (trang < 1) trang = 1;

@@ -3,12 +3,8 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.Entity;
-using System.Drawing.Imaging;
-using System.IO;
 using System.Linq;
-using System.Threading.Tasks;
 using System.Web.Mvc;
-using QRCoder;
 using WebThoiTrang.Helpers;
 using WebThoiTrang.Models;
 
@@ -121,7 +117,8 @@ namespace WebThoiTrang.Controllers
             }
         }
 
-        [HttpGet]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult Xoa(int maBienThe)
         {
             int? maKhach = LayMaKhach();
@@ -266,7 +263,7 @@ namespace WebThoiTrang.Controllers
 
                     if (don.PhuongThucThanhToan == "ZaloPay")
                     {
-                        string sessionKey = "ZaloPay_" + don.MaDonHang;
+                        string sessionKey = ZaloPayHelper.KhoaSession(don.MaDonHang);
                         string maGiaoDich =
                             Session[sessionKey + "_Ma"] as string;
 
@@ -656,21 +653,21 @@ namespace WebThoiTrang.Controllers
             if (phuongThucThanhToan == "VNPay")
             {
                 return RedirectToAction(
-                    "ThanhToanVNPay",
+                    "ThanhToanVNPay", "ThanhToan",
                     new { maDonHang = maDonMoi });
             }
 
             if (phuongThucThanhToan == "QR" || phuongThucThanhToan == "Bank")
             {
                 return RedirectToAction(
-                    "ThanhToanQR",
+                    "ThanhToanQR", "ThanhToan",
                     new { maDonHang = maDonMoi });
             }
 
             if (phuongThucThanhToan == "ZaloPay")
             {
                 return RedirectToAction(
-                    "ThanhToanZaloPay",
+                    "ThanhToanZaloPay", "ThanhToan",
                     new { maDonHang = maDonMoi });
             }
 
@@ -679,311 +676,32 @@ namespace WebThoiTrang.Controllers
                 new { maDonHang = maDonMoi });
         }
 
-        // ===================== ZALOPAY =====================
+        // ===================== ĐƯỜNG DẪN THANH TOÁN CŨ =====================
+        // Thanh toán đã chuyển sang ThanhToanController. Giữ các GET cũ để link/bookmark
+        // và URL trả về VNPay của giao dịch tạo trước khi tách vẫn chạy.
 
         [HttpGet]
-        public async Task<ActionResult> ThanhToanZaloPay(
-            int? maDonHang)
+        public ActionResult ThanhToanVNPay(int? maDonHang)
         {
-            var don = TimDonCuaKhach(maDonHang);
-
-            if (don == null)
-                return HttpNotFound();
-
-            if (don.PhuongThucThanhToan != "ZaloPay")
-            {
-                return RedirectToAction(
-                    "ChiTietDonHang",
-                    new { id = don.MaDonHang });
-            }
-
-            if (don.TrangThaiThanhToan == "Đã thanh toán")
-            {
-                return RedirectToAction(
-                    "ChiTietDonHang",
-                    new { id = don.MaDonHang });
-            }
-
-            string sessionKey = "ZaloPay_" + don.MaDonHang;
-
-            string maGiaoDich =
-                Session[sessionKey + "_Ma"] as string;
-
-            string orderUrl =
-                Session[sessionKey + "_Url"] as string;
-
-            DateTime? thoiGianTao =
-                Session[sessionKey + "_Time"] as DateTime?;
-
-            if (string.IsNullOrWhiteSpace(maGiaoDich) ||
-                string.IsNullOrWhiteSpace(orderUrl) ||
-                !thoiGianTao.HasValue ||
-                DateTime.UtcNow >=
-                    thoiGianTao.Value.AddMinutes(15))
-            {
-                if (!string.IsNullOrWhiteSpace(maGiaoDich))
-                {
-                    try
-                    {
-                        var oldResult =
-                            await ZaloPayHelper.KiemTraThanhToan(
-                                maGiaoDich);
-
-                        int oldCode =
-                            (int?)oldResult["return_code"] ?? 0;
-
-                        long oldAmount =
-                            (long?)oldResult["amount"] ?? -1;
-
-                        if (oldCode == 1 &&
-                            oldAmount == don.TongTien)
-                        {
-                            don.TrangThaiThanhToan = "Đã thanh toán";
-                            db.SaveChanges();
-
-                            return RedirectToAction(
-                                "ChiTietDonHang",
-                                new { id = don.MaDonHang });
-                        }
-
-                        if (oldCode == 3)
-                        {
-                            TempData["Loi"] =
-                                "Giao dịch cũ vẫn đang xử lý. " +
-                                "Vui lòng kiểm tra lại sau.";
-
-                            return RedirectToAction(
-                                "ChiTietDonHang",
-                                new { id = don.MaDonHang });
-                        }
-                    }
-                    catch
-                    {
-                        TempData["Loi"] =
-                            "Chưa xác minh được giao dịch trước. " +
-                            "Vui lòng thử lại sau.";
-
-                        return RedirectToAction(
-                            "ChiTietDonHang",
-                            new { id = don.MaDonHang });
-                    }
-                }
-
-                int? maKhach = LayMaKhach();
-
-                if (!maKhach.HasValue)
-                    return RedirectToAction(
-                        "DangNhap", "TaiKhoan");
-
-                try
-                {
-                    maGiaoDich =
-                        ZaloPayHelper.TaoMaGiaoDich(
-                            don.MaDonHang);
-
-                    var result =
-                        await ZaloPayHelper.TaoThanhToan(
-                            don.MaDonHang,
-                            maKhach.Value,
-                            don.TongTien,
-                            maGiaoDich);
-
-                    int returnCode =
-                        (int?)result["return_code"] ?? 0;
-
-                    orderUrl = (string)result["order_url"];
-
-                    if (returnCode != 1 ||
-                        string.IsNullOrWhiteSpace(orderUrl))
-                    {
-                        TempData["Loi"] =
-                            "ZaloPay không tạo được giao dịch: " +
-                            (string)result["return_message"];
-
-                        return RedirectToAction(
-                            "ChiTietDonHang",
-                            new { id = don.MaDonHang });
-                    }
-
-                    Uri uri;
-
-                    if (!Uri.TryCreate(
-                            orderUrl,
-                            UriKind.Absolute,
-                            out uri) ||
-                        uri.Scheme != Uri.UriSchemeHttps ||
-                        !(uri.Host.Equals(
-                            "zalopay.vn",
-                            StringComparison.OrdinalIgnoreCase) ||
-                          uri.Host.EndsWith(
-                            ".zalopay.vn",
-                            StringComparison.OrdinalIgnoreCase)))
-                    {
-                        TempData["Loi"] =
-                            "URL thanh toán không hợp lệ.";
-
-                        return RedirectToAction(
-                            "ChiTietDonHang",
-                            new { id = don.MaDonHang });
-                    }
-
-                    Session[sessionKey + "_Ma"] = maGiaoDich;
-                    Session[sessionKey + "_Url"] = orderUrl;
-                    Session[sessionKey + "_Time"] = DateTime.UtcNow;
-                }
-                catch
-                {
-                    TempData["Loi"] =
-                        "Không thể kết nối ZaloPay Sandbox.";
-
-                    return RedirectToAction(
-                        "ChiTietDonHang",
-                        new { id = don.MaDonHang });
-                }
-            }
-
-            ViewBag.MaGiaoDich = maGiaoDich;
-            ViewBag.ThoiGianTao =
-                Session[sessionKey + "_Time"];
-
-            return View(don);
+            return RedirectToAction("ThanhToanVNPay", "ThanhToan", new { maDonHang });
         }
-
-        // ===================== ẢNH QR ZALOPAY =====================
 
         [HttpGet]
-        public ActionResult AnhQRZaloPay(int maDonHang)
+        public ActionResult ThanhToanZaloPay(int? maDonHang)
         {
-            var don = TimDonCuaKhach(maDonHang);
-
-            if (don == null ||
-                don.PhuongThucThanhToan != "ZaloPay")
-                return HttpNotFound();
-
-            string sessionKey = "ZaloPay_" + don.MaDonHang;
-
-            string orderUrl =
-                Session[sessionKey + "_Url"] as string;
-
-            DateTime? thoiGianTao =
-                Session[sessionKey + "_Time"] as DateTime?;
-
-            if (string.IsNullOrWhiteSpace(orderUrl) ||
-                !thoiGianTao.HasValue ||
-                DateTime.UtcNow >=
-                    thoiGianTao.Value.AddMinutes(15))
-                return HttpNotFound();
-
-            using (var generator = new QRCodeGenerator())
-            using (var data = generator.CreateQrCode(
-                orderUrl, QRCodeGenerator.ECCLevel.Q))
-            using (var qr = new QRCode(data))
-            using (var bitmap = qr.GetGraphic(12))
-            using (var stream = new MemoryStream())
-            {
-                bitmap.Save(stream, ImageFormat.Png);
-
-                Response.Cache.SetCacheability(
-                    System.Web.HttpCacheability.NoCache);
-
-                return File(
-                    stream.ToArray(), "image/png");
-            }
+            return RedirectToAction("ThanhToanZaloPay", "ThanhToan", new { maDonHang });
         }
 
-        // ===================== KIỂM TRA ZALOPAY =====================
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<ActionResult> KiemTraZaloPay(
-            int maDonHang)
+        [HttpGet]
+        public ActionResult ThanhToanQR(int? maDonHang)
         {
-            var don = TimDonCuaKhach(maDonHang);
+            return RedirectToAction("ThanhToanQR", "ThanhToan", new { maDonHang });
+        }
 
-            if (don == null)
-                return HttpNotFound();
-
-            if (don.PhuongThucThanhToan != "ZaloPay")
-                return HttpNotFound();
-
-            if (don.TrangThaiThanhToan == "Đã thanh toán")
-            {
-                return RedirectToAction(
-                    "ChiTietDonHang",
-                    new { id = don.MaDonHang });
-            }
-
-            string sessionKey = "ZaloPay_" + don.MaDonHang;
-
-            string maGiaoDich =
-                Session[sessionKey + "_Ma"] as string;
-
-            if (string.IsNullOrWhiteSpace(maGiaoDich))
-            {
-                TempData["Loi"] =
-                    "Không tìm thấy mã giao dịch. " +
-                    "Cần kiểm tra lại giao dịch với cửa hàng.";
-
-                return RedirectToAction(
-                    "ChiTietDonHang",
-                    new { id = don.MaDonHang });
-            }
-
-            try
-            {
-                var result =
-                    await ZaloPayHelper.KiemTraThanhToan(
-                        maGiaoDich);
-
-                int returnCode =
-                    (int?)result["return_code"] ?? 0;
-
-                long amount =
-                    (long?)result["amount"] ?? -1;
-
-                if (returnCode == 1 &&
-                    amount == don.TongTien)
-                {
-                    don.TrangThaiThanhToan =
-                        "Đã thanh toán";
-
-                    db.SaveChanges();
-
-                    TempData["ThongBao"] =
-                        "Thanh toán ZaloPay Sandbox thành công!";
-
-                    return RedirectToAction(
-                        "ChiTietDonHang",
-                        new { id = don.MaDonHang });
-                }
-
-                if (returnCode == 1)
-                {
-                    TempData["Loi"] =
-                        "Số tiền giao dịch không khớp đơn hàng.";
-                }
-                else if (returnCode == 3)
-                {
-                    TempData["Loi"] =
-                        "Giao dịch đang xử lý. " +
-                        "Vui lòng kiểm tra lại sau.";
-                }
-                else
-                {
-                    TempData["Loi"] =
-                        "ZaloPay chưa xác nhận thanh toán. " +
-                        "Vui lòng quét QR hoặc thử lại.";
-                }
-            }
-            catch
-            {
-                TempData["Loi"] =
-                    "Không kiểm tra được giao dịch lúc này.";
-            }
-
-            return RedirectToAction(
-                "ThanhToanZaloPay",
-                new { maDonHang = don.MaDonHang });
+        [HttpGet]
+        public ActionResult VNPayReturn()
+        {
+            return Redirect(Url.Action("VNPayReturn", "ThanhToan") + Request.Url.Query);
         }
 
         // ===================== TRANG ĐƠN HÀNG =====================
@@ -995,143 +713,6 @@ namespace WebThoiTrang.Controllers
 
             if (don == null)
                 return HttpNotFound();
-
-            return View(don);
-        }
-
-        [HttpGet]
-        public ActionResult ThanhToanVNPay(int? maDonHang)
-        {
-            var don = TimDonCuaKhach(maDonHang);
-
-            if (don == null)
-                return HttpNotFound();
-
-            if (don.PhuongThucThanhToan != "VNPay")
-                return RedirectToAction(
-                    "ChiTietDonHang",
-                    new { id = don.MaDonHang });
-
-            if (don.TrangThaiThanhToan == "Đã thanh toán")
-                return RedirectToAction("ThanhCong", new { maDonHang = don.MaDonHang });
-
-            ViewBag.VNPayDaCauHinh = VNPayHelper.DaCauHinh();
-            return View(don);
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public ActionResult ChuyenHuongVNPay(int? maDonHang)
-        {
-            var don = TimDonCuaKhach(maDonHang);
-
-            if (don == null)
-                return HttpNotFound();
-
-            if (don.PhuongThucThanhToan != "VNPay")
-                return RedirectToAction("ChiTietDonHang", new { id = don.MaDonHang });
-
-            if (don.TrangThaiThanhToan == "Đã thanh toán")
-                return RedirectToAction("ThanhCong", new { maDonHang = don.MaDonHang });
-
-            if (!VNPayHelper.DaCauHinh())
-            {
-                TempData["Loi"] = "Chưa cấu hình VnpTmnCode và VnpHashSecret trong Web.config hoặc Secrets.config.";
-                return RedirectToAction("ThanhToanVNPay", new { maDonHang = don.MaDonHang });
-            }
-
-            string returnUrl = Url.Action("VNPayReturn", "GioHang", null, Request.Url.Scheme);
-            string ip = Request.ServerVariables["HTTP_X_FORWARDED_FOR"] ?? Request.UserHostAddress;
-            string paymentUrl = VNPayHelper.TaoUrlThanhToan(don.MaDonHang, don.TongTien, returnUrl, ip);
-            return Redirect(paymentUrl);
-        }
-
-        [HttpGet]
-        public ActionResult VNPayReturn()
-        {
-            int maDonHang;
-            string responseCode;
-            string transactionStatus;
-            long soTienVnd;
-
-            if (!VNPayHelper.XacThucChuKy(
-                Request.QueryString,
-                out maDonHang,
-                out responseCode,
-                out transactionStatus,
-                out soTienVnd))
-            {
-                TempData["Loi"] = "Chữ ký phản hồi từ VNPay không hợp lệ.";
-                return RedirectToAction("DonHang", "HoSo");
-            }
-
-            var don = TimDonCuaKhach(maDonHang);
-            if (don == null)
-                return HttpNotFound();
-
-            if (don.PhuongThucThanhToan != "VNPay")
-                return RedirectToAction("ChiTietDonHang", new { id = don.MaDonHang });
-
-            if (soTienVnd != (long)Math.Round(don.TongTien, 0))
-            {
-                TempData["Loi"] = "Số tiền thanh toán VNPay không khớp với đơn hàng.";
-                return RedirectToAction("ThanhToanVNPay", new { maDonHang = don.MaDonHang });
-            }
-
-            if (responseCode == "00" && transactionStatus == "00")
-            {
-                if (don.TrangThaiThanhToan != "Đã thanh toán")
-                {
-                    don.TrangThaiThanhToan = "Đã thanh toán";
-                    db.SaveChanges();
-                }
-
-                TempData["ThanhCong"] = "Thanh toán VNPay thành công!";
-                return RedirectToAction("ThanhCong", new { maDonHang = don.MaDonHang });
-            }
-
-            TempData["Loi"] = "Thanh toán VNPay chưa hoàn tất (mã phản hồi: " + responseCode + ").";
-            return RedirectToAction("ThanhToanVNPay", new { maDonHang = don.MaDonHang });
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public ActionResult XacNhanVNPayMoPhong(int? maDonHang)
-        {
-            var don = TimDonCuaKhach(maDonHang);
-
-            if (don == null)
-                return HttpNotFound();
-
-            if (don.PhuongThucThanhToan != "VNPay")
-                return RedirectToAction("ChiTietDonHang", new { id = don.MaDonHang });
-
-            if (VNPayHelper.DaCauHinh())
-                return RedirectToAction("ThanhToanVNPay", new { maDonHang = don.MaDonHang });
-
-            if (don.TrangThaiThanhToan != "Đã thanh toán")
-            {
-                don.TrangThaiThanhToan = "Đã thanh toán";
-                db.SaveChanges();
-            }
-
-            TempData["ThanhCong"] = "Đã xác nhận thanh toán VNPay (chế độ mô phỏng).";
-            return RedirectToAction("ThanhCong", new { maDonHang = don.MaDonHang });
-        }
-
-        [HttpGet]
-        public ActionResult ThanhToanQR(int? maDonHang)
-        {
-            var don = TimDonCuaKhach(maDonHang);
-
-            if (don == null)
-                return HttpNotFound();
-
-            if (don.PhuongThucThanhToan != "QR" &&
-                don.PhuongThucThanhToan != "Bank")
-                return RedirectToAction(
-                    "ChiTietDonHang",
-                    new { id = don.MaDonHang });
 
             return View(don);
         }
