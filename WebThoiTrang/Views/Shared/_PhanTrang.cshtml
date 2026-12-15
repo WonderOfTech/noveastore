@@ -1,0 +1,62 @@
+﻿@* Phân trang dùng chung (ẩn khi chỉ có 1 trang). Dùng: @Html.Partial("_PhanTrang", PhanTrangVM.Tu(danhSach, p => Url.Action("Index", new { page = p }))) *@
+@model WebThoiTrang.Models.ViewModel.PhanTrangVM
+@if (Model != null && Model.TongSoTrang > 1 && Model.TaoUrl != null)
+{
+    int hienTai = Math.Max(1, Math.Min(Model.TrangHienTai, Model.TongSoTrang));
+    int soHienThi = Math.Max(3, Model.SoTrangHienThi);
+    int dau = Math.Max(1, hienTai - soHienThi / 2);
+    int cuoi = Math.Min(Model.TongSoTrang, dau + soHienThi - 1);
+    dau = Math.Max(1, cuoi - soHienThi + 1);
+
+    <nav class="nv-pagination" aria-label="Phân trang">
+        <ul class="pagination mb-0">
+            @if (hienTai > 1)
+            {
+                <li class="page-item"><a class="page-link" href="@Model.TaoUrl(hienTai - 1)" aria-label="Trang trước"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></a></li>
+            }
+            else
+            {
+                <li class="page-item disabled"><span class="page-link" aria-hidden="true"><i class="fa-solid fa-chevron-left"></i></span></li>
+            }
+
+            @if (dau > 1)
+            {
+                <li class="page-item"><a class="page-link" href="@Model.TaoUrl(1)" aria-label="Trang 1">1</a></li>
+                if (dau > 2)
+                {
+                    <li class="page-item is-ellipsis disabled"><span class="page-link">…</span></li>
+                }
+            }
+
+            @for (int p = dau; p <= cuoi; p++)
+            {
+                if (p == hienTai)
+                {
+                    <li class="page-item active" aria-current="page"><span class="page-link">@p</span></li>
+                }
+                else
+                {
+                    <li class="page-item"><a class="page-link" href="@Model.TaoUrl(p)" aria-label="Trang @p">@p</a></li>
+                }
+            }
+
+            @if (cuoi < Model.TongSoTrang)
+            {
+                if (cuoi < Model.TongSoTrang - 1)
+                {
+                    <li class="page-item is-ellipsis disabled"><span class="page-link">…</span></li>
+                }
+                <li class="page-item"><a class="page-link" href="@Model.TaoUrl(Model.TongSoTrang)" aria-label="Trang @Model.TongSoTrang">@Model.TongSoTrang</a></li>
+            }
+
+            @if (hienTai < Model.TongSoTrang)
+            {
+                <li class="page-item"><a class="page-link" href="@Model.TaoUrl(hienTai + 1)" aria-label="Trang sau"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a></li>
+            }
+            else
+            {
+                <li class="page-item disabled"><span class="page-link" aria-hidden="true"><i class="fa-solid fa-chevron-right"></i></span></li>
+            }
+        </ul>
+    </nav>
+}

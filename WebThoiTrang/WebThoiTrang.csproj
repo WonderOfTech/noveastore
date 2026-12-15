@@ -224,7 +224,10 @@
     </Compile>
     <Compile Include="Models\viewmodel\HomeProductVM.cs" />
     <Compile Include="Models\viewmodel\HoSoViewModels.cs" />
+    <Compile Include="Models\viewmodel\MucBreadcrumbVM.cs" />
+    <Compile Include="Models\viewmodel\PhanTrangVM.cs" />
     <Compile Include="Models\viewmodel\SanPhamChiTietVM.cs" />
+    <Compile Include="Models\viewmodel\TheSanPhamVM.cs" />
     <Compile Include="Models\viewmodel\TaiKhoanViewModels.cs" />
     <Compile Include="Models\viewmodel\ChatBotViewModels.cs" />
     <Compile Include="Models\WebQuanAo.Context.cs">
@@ -305,7 +308,7 @@
     <Content Include="Content\Store.css" />
     <Content Include="favicon.ico" />
     <Content Include="Global.asax" />
-    <Content Include="Content\Site.css" />
+    <Content Include="Content\css\noveastore.css" />
     <Content Include="Models\WebQuanAo.Context.tt">
       <Generator>TextTemplatingFileGenerator</Generator>
       <DependentUpon>WebQuanAo.edmx</DependentUpon>
@@ -394,6 +397,10 @@
     <Content Include="Views\Home\_PVFeatureProduct.cshtml" />
     <Content Include="Views\Home\_PVNewProduct.cshtml" />
     <Content Include="Views\Shared\_CustomerLayout.cshtml" />
+    <Content Include="Views\Shared\_TheSanPham.cshtml" />
+    <Content Include="Views\Shared\_Breadcrumb.cshtml" />
+    <Content Include="Views\Shared\_PhanTrang.cshtml" />
+    <Content Include="Views\Home\StyleGuide.cshtml" />
     <Content Include="Views\sanphams\Create.cshtml" />
     <Content Include="Views\sanphams\Delete.cshtml" />
     <Content Include="Views\sanphams\Details.cshtml" />

@@ -153,6 +153,25 @@ namespace WebThoiTrang.Controllers
             return View(pagedProducts);
         }
 
+        /// <summary>
+        /// Trang mẫu design system (token + thành phần). Chỉ quản trị viên được xem.
+        /// </summary>
+        [HttpGet]
+        public ActionResult StyleGuide()
+        {
+            if (!WebThoiTrang.Helpers.AuthHelper.DaDangNhap())
+            {
+                return RedirectToAction("DangNhap", "TaiKhoan", new { returnUrl = Url.Action("StyleGuide", "Home") });
+            }
+
+            if (!WebThoiTrang.Helpers.AuthHelper.LaAdmin())
+            {
+                return RedirectToAction("KhongCoQuyen", "TaiKhoan");
+            }
+
+            return View();
+        }
+
         protected override void Dispose(bool disposing)
         {
             if (disposing)

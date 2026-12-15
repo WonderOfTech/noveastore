@@ -1,0 +1,271 @@
+﻿@* Trang mẫu design system — chỉ admin (kiểm tra trong HomeController.StyleGuide). *@
+@using WebThoiTrang.Models.ViewModel
+@{
+    ViewBag.Title = "Style guide";
+
+    var mau = new[]
+    {
+        new[] { "primary", "Primary (hồng đất)", "Nút chính, liên kết nhấn" },
+        new[] { "primary-hover", "Primary hover", "Hover/active của primary" },
+        new[] { "primary-soft", "Primary soft", "Nền nhấn nhạt" },
+        new[] { "rose-accent", "Rose accent", "Trang trí, không dùng cho chữ" },
+        new[] { "ink", "Ink", "Chữ chính, nút ink, footer" },
+        new[] { "ink-soft", "Ink soft", "Chữ phụ đậm" },
+        new[] { "muted", "Muted", "Chữ phụ (5,8:1 trên nền ngà)" },
+        new[] { "line", "Line", "Viền mảnh" },
+        new[] { "line-strong", "Line strong", "Viền ô nhập" },
+        new[] { "bg", "Background", "Nền trang (trắng ngà)" },
+        new[] { "surface", "Surface", "Thẻ, ô nhập" },
+        new[] { "surface-alt", "Surface alt", "Dải nền be xen kẽ" },
+        new[] { "success", "Success", "Thành công" },
+        new[] { "success-soft", "Success soft", "Nền thông báo thành công" },
+        new[] { "warning", "Warning", "Cảnh báo (chữ)" },
+        new[] { "warning-soft", "Warning soft", "Nền cảnh báo" },
+        new[] { "danger", "Danger", "Lỗi, xoá" },
+        new[] { "danger-soft", "Danger soft", "Nền thông báo lỗi" }
+    };
+
+    var thangChu = new[]
+    {
+        new[] { "xs", ".75rem" }, new[] { "sm", ".875rem" }, new[] { "base", "1rem" }, new[] { "md", "1.125rem" },
+        new[] { "lg", "1.375rem" }, new[] { "xl", "1.75rem" }, new[] { "2xl", "2.25rem" }, new[] { "3xl", "3rem" }
+    };
+
+    var khoangCach = new[]
+    {
+        new[] { "1", ".25rem" }, new[] { "2", ".5rem" }, new[] { "3", ".75rem" }, new[] { "4", "1rem" }, new[] { "5", "1.5rem" },
+        new[] { "6", "2rem" }, new[] { "7", "3rem" }, new[] { "8", "4rem" }, new[] { "9", "6rem" }
+    };
+
+    var thuBreadcrumb = new List<MucBreadcrumbVM>
+    {
+        new MucBreadcrumbVM("Trang chủ", Url.Action("Index", "Home")),
+        new MucBreadcrumbVM("Váy", Url.Action("Index", "Home", new { category = "Váy" })),
+        new MucBreadcrumbVM("Váy yếm denim xanh nhạt")
+    };
+
+    var theThuong = new TheSanPhamVM { MaSanPham = 1, TenSanPham = "Váy yếm denim xanh nhạt", AnhDaiDien = "~/Content/images/sanpham/sp1.jpg", GiaBan = 380000, TenDanhMuc = "Váy & đầm" };
+    var theMoi = new TheSanPhamVM { MaSanPham = 10, TenSanPham = "Váy halter màu xanh băng, tên dài để kiểm tra cắt hai dòng khi quá khổ", AnhDaiDien = "~/Content/images/sanpham/sp10.jpg", GiaBan = 500000, TenDanhMuc = "Váy & đầm", LaMoi = true };
+    var theSale = new TheSanPhamVM { MaSanPham = 11, TenSanPham = "Set áo sơ mi kẻ sọc", AnhDaiDien = "~/Content/images/sanpham/sp11.jpg", GiaBan = 450000, GiaGoc = 600000, TenDanhMuc = "Áo kiểu" };
+    var theHetHang = new TheSanPhamVM { MaSanPham = 12, TenSanPham = "Quần ống rộng", AnhDaiDien = "~/Content/images/sanpham/sp12.jpg", GiaBan = 320000, TenDanhMuc = "Quần", HetHang = true };
+}
+
+<div class="container nv-section">
+    <p class="nv-eyebrow">Design system · chỉ quản trị viên</p>
+    <h1 class="nv-page-title">NOVEASTORE style guide</h1>
+    <p class="nv-muted">
+        Nguồn duy nhất: <code>Content/css/noveastore.css</code>. Trang này liệt kê token và thành phần để các trang khác dùng lại,
+        không tự đặt màu/cỡ chữ riêng trong view.
+    </p>
+
+    <section class="nv-sg-section" aria-labelledby="sg-mau">
+        <h2 id="sg-mau">Màu sắc</h2>
+        <div class="row g-3">
+            @foreach (var m in mau)
+            {
+                <div class="col-6 col-md-4 col-lg-3">
+                    <div class="nv-sg-swatch nv-sg-bg-@m[0]"></div>
+                    <strong>@m[1]</strong>
+                    <div class="nv-sg-code">--nv-@m[0]</div>
+                    <div class="nv-muted small">@m[2]</div>
+                </div>
+            }
+        </div>
+    </section>
+
+    <section class="nv-sg-section" aria-labelledby="sg-chu">
+        <h2 id="sg-chu">Kiểu chữ</h2>
+        <p class="nv-muted">Tiêu đề: <span class="nv-sg-font-serif">Playfair Display</span> · Nội dung: <span class="nv-sg-font-sans">Inter</span></p>
+        <div class="nv-sg-demo">
+            <h1>Tiêu đề h1 — Phong cách của bạn</h1>
+            <h2>Tiêu đề h2 — Bộ sưu tập mới</h2>
+            <h3>Tiêu đề h3 — Váy &amp; đầm</h3>
+            <h4>Tiêu đề h4 (Inter)</h4>
+            <p>Đoạn văn thường: Thời trang hiện đại, tôn vinh phong cách cá nhân của bạn. <a href="#sg-chu">Liên kết trong đoạn văn</a>.</p>
+            <p class="nv-muted mb-0">Chữ phụ (muted): dùng cho mô tả, ghi chú.</p>
+        </div>
+        <h3 class="h5 mt-4">Thang cỡ chữ</h3>
+        <ul class="list-unstyled">
+            @foreach (var c in thangChu)
+            {
+                <li class="mb-2"><span class="nv-sg-fs-@c[0]">Cỡ @c[0] — Áo khoác dáng dài</span> <span class="nv-sg-code">--nv-fs-@c[0] = @c[1]</span></li>
+            }
+        </ul>
+    </section>
+
+    <section class="nv-sg-section" aria-labelledby="sg-spacing">
+        <h2 id="sg-spacing">Khoảng cách, bo góc, bóng</h2>
+        <h3 class="h5">Khoảng cách (lưới 4px)</h3>
+        <ul class="list-unstyled">
+            @foreach (var k in khoangCach)
+            {
+                <li class="mb-2"><span class="nv-sg-space nv-sg-w-@k[0]"></span> <span class="nv-sg-code">--nv-space-@k[0] = @k[1]</span></li>
+            }
+        </ul>
+        <h3 class="h5 mt-4">Bo góc</h3>
+        <div class="d-flex flex-wrap gap-3">
+            <div class="nv-sg-radius nv-sg-r-sm">sm 4</div>
+            <div class="nv-sg-radius nv-sg-r-md">md 8</div>
+            <div class="nv-sg-radius nv-sg-r-lg">lg 14</div>
+            <div class="nv-sg-radius nv-sg-r-pill">pill</div>
+        </div>
+        <h3 class="h5 mt-4">Bóng đổ</h3>
+        <div class="row g-3">
+            <div class="col-4"><div class="nv-sg-shadow nv-sg-sh-sm">sm</div></div>
+            <div class="col-4"><div class="nv-sg-shadow nv-sg-sh-md">md</div></div>
+            <div class="col-4"><div class="nv-sg-shadow nv-sg-sh-lg">lg</div></div>
+        </div>
+        <h3 class="h5 mt-4">Breakpoint</h3>
+        <div class="table-responsive">
+            <table class="table">
+                <thead><tr><th scope="col">Tên</th><th scope="col">Từ rộng</th><th scope="col">Token</th></tr></thead>
+                <tbody>
+                    <tr><td>sm</td><td>576px</td><td><code>--nv-bp-sm</code></td></tr>
+                    <tr><td>md (tablet)</td><td>768px</td><td><code>--nv-bp-md</code></td></tr>
+                    <tr><td>lg (menu ngang)</td><td>992px</td><td><code>--nv-bp-lg</code></td></tr>
+                    <tr><td>xl</td><td>1200px</td><td><code>--nv-bp-xl</code></td></tr>
+                    <tr><td>xxl</td><td>1400px</td><td><code>--nv-bp-xxl</code></td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="nv-muted small mb-0">Media query không dùng được <code>var()</code> nên giá trị phải viết thẳng; token chỉ để tham chiếu (trùng Bootstrap).</p>
+    </section>
+
+    <section class="nv-sg-section" aria-labelledby="sg-nut">
+        <h2 id="sg-nut">Nút</h2>
+        <div class="nv-sg-demo d-flex flex-wrap gap-3 align-items-center">
+            <button type="button" class="btn btn-primary">Thêm vào giỏ</button>
+            <button type="button" class="btn btn-outline-primary">Xem chi tiết</button>
+            <button type="button" class="btn btn-ghost">Bỏ qua</button>
+            <button type="button" class="btn btn-dark">Nút ink</button>
+            <button type="button" class="btn btn-danger">Xoá</button>
+            <button type="button" class="btn btn-primary" disabled>Đã tắt</button>
+            <button type="button" class="btn btn-primary btn-sm">Nhỏ</button>
+            <button type="button" class="btn btn-primary btn-lg"><i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>Mua ngay</button>
+        </div>
+    </section>
+
+    <section class="nv-sg-section" aria-labelledby="sg-form">
+        <h2 id="sg-form">Ô nhập và xác thực</h2>
+        <div class="nv-sg-demo">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="sg-ten">Họ và tên</label>
+                    <input id="sg-ten" class="form-control" type="text" placeholder="Nguyễn Văn A" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="sg-loi">Email (có lỗi)</label>
+                    <input id="sg-loi" class="form-control input-validation-error" type="email" value="khong-hop-le" aria-describedby="sg-loi-msg" />
+                    <span id="sg-loi-msg" class="field-validation-error">Email không hợp lệ.</span>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="sg-chon">Kích cỡ</label>
+                    <select id="sg-chon" class="form-select"><option>S</option><option>M</option><option>L</option></select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="sg-tat">Ô bị tắt</label>
+                    <input id="sg-tat" class="form-control" type="text" value="Không thể sửa" disabled />
+                </div>
+                <div class="col-12">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="sg-nho" checked />
+                        <label class="form-check-label" for="sg-nho">Ghi nhớ đăng nhập</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="nv-sg-section" aria-labelledby="sg-badge">
+        <h2 id="sg-badge">Badge</h2>
+        <div class="d-flex flex-wrap gap-2">
+            <span class="nv-badge nv-badge--new">Mới</span>
+            <span class="nv-badge nv-badge--sale">Sale -25%</span>
+            <span class="nv-badge nv-badge--soldout">Hết hàng</span>
+            <span class="nv-badge nv-badge--success">Đã giao</span>
+            <span class="nv-badge nv-badge--warning">Chờ xử lý</span>
+            <span class="nv-badge nv-badge--danger">Đã huỷ</span>
+        </div>
+    </section>
+
+    <section class="nv-sg-section" aria-labelledby="sg-card">
+        <h2 id="sg-card">Thẻ sản phẩm</h2>
+        <p class="nv-muted">Partial <code>_TheSanPham</code> (model <code>TheSanPhamVM</code>), đặt trong lưới <code>.nv-product-grid</code>: thường, mới, giảm giá, hết hàng.</p>
+        <div class="nv-product-grid">
+            @Html.Partial("_TheSanPham", theThuong)
+            @Html.Partial("_TheSanPham", theMoi)
+            @Html.Partial("_TheSanPham", theSale)
+            @Html.Partial("_TheSanPham", theHetHang)
+        </div>
+    </section>
+
+    <section class="nv-sg-section" aria-labelledby="sg-bc">
+        <h2 id="sg-bc">Breadcrumb</h2>
+        @Html.Partial("_Breadcrumb", thuBreadcrumb)
+    </section>
+
+    <section class="nv-sg-section" aria-labelledby="sg-pt">
+        <h2 id="sg-pt">Phân trang</h2>
+        <p class="nv-muted">Partial <code>_PhanTrang</code> (model <code>PhanTrangVM</code>); ẩn khi chỉ có 1 trang.</p>
+        @Html.Partial("_PhanTrang", new PhanTrangVM { TrangHienTai = 3, TongSoTrang = 8, TaoUrl = p => Url.Action("StyleGuide", "Home") + "#trang-" + p })
+    </section>
+
+    <section class="nv-sg-section" aria-labelledby="sg-toast">
+        <h2 id="sg-toast">Toast và thông báo</h2>
+        <div class="d-flex flex-wrap gap-2 mb-4">
+            <button type="button" class="btn btn-outline-primary btn-sm" data-nv-toast="success" data-nv-toast-title="Đã thêm vào giỏ" data-nv-toast-text="Váy yếm denim xanh nhạt (size M).">Toast thành công</button>
+            <button type="button" class="btn btn-outline-primary btn-sm" data-nv-toast="danger" data-nv-toast-title="Không thể thanh toán" data-nv-toast-text="Sản phẩm đã hết hàng.">Toast lỗi</button>
+            <button type="button" class="btn btn-outline-primary btn-sm" data-nv-toast="info" data-nv-toast-title="Mẹo" data-nv-toast-text="Chọn size trước khi thêm vào giỏ.">Toast thông tin</button>
+        </div>
+        <div class="alert alert-success" role="alert">Đặt hàng thành công.</div>
+        <div class="alert alert-warning" role="alert">Chỉ còn 2 sản phẩm trong kho.</div>
+        <div class="alert alert-danger" role="alert">Thông tin thanh toán chưa hợp lệ.</div>
+        <div class="alert alert-info mb-0" role="alert">Miễn phí vận chuyển cho đơn từ 500.000 ₫.</div>
+    </section>
+
+    <section class="nv-sg-section" aria-labelledby="sg-empty">
+        <h2 id="sg-empty">Trạng thái rỗng</h2>
+        <div class="nv-empty">
+            <div class="nv-empty__icon"><i class="fa-solid fa-bag-shopping" aria-hidden="true"></i></div>
+            <h3 class="nv-empty__title">Giỏ hàng đang trống</h3>
+            <p class="nv-empty__text">Hãy chọn vài món bạn thích rồi quay lại đây nhé.</p>
+            <a class="btn btn-primary" href="@Url.Action("Index", "Home")">Tiếp tục mua sắm</a>
+        </div>
+    </section>
+</div>
+
+<div class="nv-toast-container" id="nvToastContainer" role="region" aria-label="Thông báo" aria-live="polite"></div>
+
+@section scripts {
+    <script>
+        (function () {
+            var icon = { success: 'fa-circle-check', danger: 'fa-circle-exclamation', warning: 'fa-triangle-exclamation', info: 'fa-circle-info' };
+            document.querySelectorAll('[data-nv-toast]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var loai = btn.getAttribute('data-nv-toast');
+                    var el = document.createElement('div');
+                    el.className = 'nv-toast nv-toast--' + loai;
+                    el.setAttribute('role', loai === 'danger' ? 'alert' : 'status');
+                    var i = document.createElement('i');
+                    i.className = 'nv-toast__icon fa-solid ' + icon[loai];
+                    i.setAttribute('aria-hidden', 'true');
+                    var body = document.createElement('div');
+                    body.className = 'nv-toast__body';
+                    var title = document.createElement('strong');
+                    title.className = 'nv-toast__title';
+                    title.textContent = btn.getAttribute('data-nv-toast-title');
+                    body.appendChild(title);
+                    body.appendChild(document.createTextNode(btn.getAttribute('data-nv-toast-text')));
+                    var close = document.createElement('button');
+                    close.type = 'button';
+                    close.className = 'btn-close';
+                    close.setAttribute('aria-label', 'Đóng');
+                    close.addEventListener('click', function () { el.remove(); });
+                    el.appendChild(i); el.appendChild(body); el.appendChild(close);
+                    document.getElementById('nvToastContainer').appendChild(el);
+                    setTimeout(function () { el.remove(); }, 4000);
+                });
+            });
+        })();
+    </script>
+}
