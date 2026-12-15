@@ -1,0 +1,301 @@
+﻿
+@using WebThoiTrang.Controllers
+@using WebThoiTrang.Models
+@model List<GioHangItem>
+
+@{
+    ViewBag.Title = "Thanh toán";
+    decimal tongTien = 0;
+    var user = ViewBag.NguoiDung as NguoiDung;
+}
+
+<div class="container mt-5 mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold m-0" style="color:#111827;">
+            Thanh toán đơn hàng
+        </h2>
+        <a href="@Url.Action("Index", "GioHang")"
+           class="text-decoration-none text-muted small">
+            <i class="fa-solid fa-arrow-left me-1"></i>
+            Quay lại giỏ hàng
+        </a>
+    </div>
+
+    @if (TempData["Loi"] != null)
+    {
+        <div class="alert alert-danger py-2 px-3 mb-4 rounded-3">
+            @TempData["Loi"]
+        </div>
+    }
+
+    @using (Html.BeginForm("DatHang", "GioHang", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="bg-white p-4 rounded-4 shadow-sm">
+
+                    <h5 class="fw-bold mb-3 pb-2 border-bottom">
+                        1. Thông tin người nhận
+                    </h5>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-medium small">
+                            Họ và tên người nhận
+                            <span class="text-danger">*</span>
+                        </label>
+                        <input type="text"
+                               name="hoTen"
+                               class="form-control"
+                               required
+                               maxlength="100"
+                               placeholder="Ví dụ: Nguyễn Văn A"
+                               value="@(user != null ? user.HoVaTen : "")" />
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-medium small">
+                                Số điện thoại
+                                <span class="text-danger">*</span>
+                            </label>
+                            <input type="tel"
+                                   name="soDienThoai"
+                                   class="form-control"
+                                   required
+                                   maxlength="20"
+                                   placeholder="Ví dụ: 0912345678"
+                                   value="@(user != null ? user.SoDienThoai : "")" />
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-medium small">
+                                Email nhận thông báo
+                            </label>
+                            <input type="email"
+                                   name="email"
+                                   class="form-control"
+                                   maxlength="100"
+                                   placeholder="email@domain.com"
+                                   value="@(user != null ? user.Email : "")" />
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-medium small">
+                            Địa chỉ giao hàng
+                            <span class="text-danger">*</span>
+                        </label>
+                        <textarea name="diaChi"
+                                  class="form-control"
+                                  rows="2"
+                                  required
+                                  maxlength="255"
+                                  placeholder="Số nhà, tên đường, phường/xã, quận/huyện, tỉnh/thành phố">@(user != null ? user.DiaChi : "")</textarea>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-medium small">
+                            Ghi chú cho đơn hàng
+                        </label>
+                        <textarea name="ghiChu"
+                                  class="form-control"
+                                  rows="2"
+                                  maxlength="500"
+                                  placeholder="Ví dụ: Giao giờ hành chính, gọi trước khi đến..."></textarea>
+                    </div>
+
+                    <h5 class="fw-bold mb-3 pb-2 border-bottom">
+                        2. Phương thức thanh toán
+                    </h5>
+
+                    <div class="d-flex flex-column gap-2">
+
+                        <label class="border rounded-3 p-3 d-flex align-items-center justify-content-between"
+                               style="cursor:pointer;">
+                            <div class="d-flex align-items-center gap-3">
+                                <input class="form-check-input mt-0"
+                                       type="radio"
+                                       name="phuongThucThanhToan"
+                                       value="COD"
+                                       checked
+                                       id="ptCOD" />
+                                <div>
+                                    <div class="fw-semibold">
+                                        Thanh toán khi nhận hàng (COD)
+                                    </div>
+                                    <small class="text-muted">
+                                        Nhận hàng rồi mới thanh toán tiền mặt
+                                    </small>
+                                </div>
+                            </div>
+                            <i class="fa-solid fa-money-bill-wave text-success fs-4"></i>
+                        </label>
+
+                        <label class="border rounded-3 p-3 d-flex align-items-center justify-content-between"
+                               style="cursor:pointer;">
+                            <div class="d-flex align-items-center gap-3">
+                                <input class="form-check-input mt-0"
+                                       type="radio"
+                                       name="phuongThucThanhToan"
+                                       value="QR"
+                                       id="ptQR" />
+                                <div>
+                                    <div class="fw-semibold">
+                                        Chuyển khoản ngân hàng qua mã QR
+                                    </div>
+                                    <small class="text-muted">
+                                        Quét mã VietQR chuyển khoản nhanh 24/7
+                                    </small>
+                                </div>
+                            </div>
+                            <i class="fa-solid fa-qrcode text-primary fs-4"></i>
+                        </label>
+
+                        <label class="border rounded-3 p-3 d-flex align-items-center justify-content-between"
+                               style="cursor:pointer;">
+                            <div class="d-flex align-items-center gap-3">
+                                <input class="form-check-input mt-0"
+                                       type="radio"
+                                       name="phuongThucThanhToan"
+                                       value="Bank"
+                                       id="ptBank" />
+                                <div>
+                                    <div class="fw-semibold">
+                                        Chuyển khoản ngân hàng
+                                    </div>
+                                    <small class="text-muted">
+                                        Thanh toán qua tài khoản ngân hàng
+                                    </small>
+                                </div>
+                            </div>
+                            <i class="fa-solid fa-building-columns text-primary fs-4"></i>
+                        </label>
+
+                        <label class="border rounded-3 p-3 d-flex align-items-center justify-content-between"
+                               style="cursor:pointer;">
+                            <div class="d-flex align-items-center gap-3">
+                                <input class="form-check-input mt-0"
+                                       type="radio"
+                                       name="phuongThucThanhToan"
+                                       value="VNPay"
+                                       id="ptVNPay" />
+                                <div>
+                                    <div class="fw-semibold">
+                                        Cổng thanh toán VNPay
+                                    </div>
+                                    <small class="text-muted">
+                                        Thẻ ATM nội địa, QR Pay, Visa/Mastercard
+                                    </small>
+                                </div>
+                            </div>
+                            <span class="badge bg-danger">VNPay</span>
+                        </label>
+
+                        <label class="border rounded-3 p-3 d-flex align-items-center justify-content-between"
+                               style="cursor:pointer;">
+                            <div class="d-flex align-items-center gap-3">
+                                <input class="form-check-input mt-0"
+                                       type="radio"
+                                       name="phuongThucThanhToan"
+                                       value="ZaloPay"
+                                       id="ptZaloPay" />
+                                <div>
+                                    <div class="fw-semibold">
+                                        Thanh toán ZaloPay Sandbox
+                                    </div>
+                                    <small class="text-muted">
+                                        Thanh toán thử nghiệm bằng mã QR ZaloPay
+                                    </small>
+                                </div>
+                            </div>
+                            <span class="badge bg-primary">ZaloPay</span>
+                        </label>
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="bg-white p-4 rounded-4 shadow-sm"
+                     style="position:sticky;top:90px;">
+
+                    <h5 class="fw-bold mb-3 pb-2 border-bottom">
+                        3. Tóm tắt đơn hàng
+                    </h5>
+
+                    <div class="mb-3"
+                         style="max-height:280px;overflow-y:auto;">
+
+                        @foreach (var item in Model)
+                        {
+                            var thanhTien =
+                                item.BienThe.GiaBan * item.SoLuong;
+
+                            tongTien += thanhTien;
+
+                            <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                <div class="me-2">
+                                    <div class="fw-medium text-truncate"
+                                         style="max-width:220px;">
+                                        @(item.BienThe.SanPham != null
+                                            ? item.BienThe.SanPham.TenSanPham
+                                            : "Sản phẩm")
+                                    </div>
+
+                                    <small class="text-muted">
+                                        Phân loại:
+                                        @item.BienThe.KichCo /
+                                        @item.BienThe.MauSac
+                                        &times; @item.SoLuong
+                                    </small>
+                                </div>
+
+                                <div class="fw-bold text-nowrap">
+                                    @thanhTien.ToString("N0") đ
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-2 text-secondary">
+                        <span>Tạm tính</span>
+                        <span>@tongTien.ToString("N0") đ</span>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-3 text-secondary">
+                        <span>Phí vận chuyển</span>
+                        <span class="text-success fw-semibold">
+                            Miễn phí
+                        </span>
+                    </div>
+
+                    <hr />
+
+                    <div class="d-flex justify-content-between align-items-baseline mb-4">
+                        <span class="fw-bold fs-5">
+                            Tổng thanh toán:
+                        </span>
+                        <span class="text-danger fw-bold fs-3">
+                            @tongTien.ToString("N0") đ
+                        </span>
+                    </div>
+
+                    <button type="submit"
+                            class="btn btn-dark w-100 py-3 rounded-3 fw-bold fs-6">
+                        XÁC NHẬN ĐẶT HÀNG
+                    </button>
+
+                    <div class="text-center mt-3">
+                        <small class="text-muted">
+                            <i class="fa-solid fa-shield-halved me-1"></i>
+                            Thông tin đặt hàng được bảo mật an toàn
+                        </small>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    }
+</div>

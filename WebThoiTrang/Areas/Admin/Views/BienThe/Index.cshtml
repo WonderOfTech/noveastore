@@ -1,0 +1,53 @@
+﻿@model WebThoiTrang.Areas.Admin.Models.BienTheListVM
+@{ ViewBag.Title = "Biến thể sản phẩm"; }
+
+<h2>Biến thể: @Model.TenSanPham</h2>
+
+@if (TempData["ThanhCong"] != null)
+{
+    <div class="alert alert-success">@TempData["ThanhCong"]</div>
+}
+
+<p class="d-flex gap-2">
+    @Html.ActionLink("Thêm biến thể", "Create", new { maSanPham = Model.MaSanPham }, new { @class = "btn btn-primary" })
+    @Html.ActionLink("Quay lại sản phẩm", "Index", "SanPham", null, new { @class = "btn btn-secondary" })
+</p>
+
+@if (Model.Items.Count == 0)
+{
+    <p class="text-secondary">Sản phẩm chưa có biến thể nào. Khách chưa thể mua sản phẩm này.</p>
+}
+else
+{
+    <table class="table table-striped table-bordered align-middle">
+        <thead>
+            <tr><th>SKU</th><th>Kích cỡ</th><th>Màu sắc</th><th>Giá bán</th><th>Tồn</th><th>Trạng thái</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var b in Model.Items)
+            {
+                <tr>
+                    <td>@b.MaSKU</td>
+                    <td>@b.KichCo</td>
+                    <td>@b.MauSac</td>
+                    <td>@b.GiaBan.ToString("N0") đ</td>
+                    <td>@b.SoLuongTon</td>
+                    <td>
+                        @if (b.TrangThai)
+                        {<span class="badge bg-success">Đang bán</span> }
+                        else
+                        { <span class="badge bg-secondary">Đang ẩn</span>}
+                    </td>
+                    <td class="text-nowrap">
+                        @Html.ActionLink("Sửa", "Edit", new { id = b.MaBienThe }, new { @class = "btn btn-sm btn-info" })
+                        @using (Html.BeginForm("DoiTrangThai", "BienThe", new { id = b.MaBienThe }, FormMethod.Post, new { @class = "d-inline" }))
+                        {
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-sm @(b.TrangThai ? "btn-warning" : "btn-success")">@(b.TrangThai ? "Ẩn" : "Mở bán")</button>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

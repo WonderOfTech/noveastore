@@ -1,0 +1,152 @@
+﻿@model WebThoiTrang.Areas.Admin.Models.SanPhamListVM
+@{
+    ViewBag.Title = "Quản lý sản phẩm";
+    var items = Model != null && Model.Items != null
+        ? Model.Items
+        : new List<WebThoiTrang.Areas.Admin.Models.SanPhamItemVM>();
+}
+
+<div class="nd-page">
+    @if (TempData["ThanhCong"] != null)
+    {
+        <div class="alert alert-success">@TempData["ThanhCong"]</div>
+    }
+
+    <div class="nd-toolbar">
+        @using (Html.BeginForm("Index", "SanPham", new { area = "Admin" }, FormMethod.Get, new { @class = "nd-filter-form" }))
+        {
+            <input type="text"
+                   name="tuKhoa"
+                   value="@Model.TuKhoa"
+                   class="nd-search-input"
+                   placeholder="Tìm theo tên sản phẩm..." />
+
+            @Html.DropDownList("maDanhMuc", Model.DanhMucs, "-- Tất cả danh mục --", new { @class = "nd-select" })
+
+            <button type="submit" class="btn-brand">
+                <i class="bi bi-funnel-fill"></i> Lọc
+            </button>
+        }
+
+        <a href="@Url.Action("Create", "SanPham", new { area = "Admin" })" class="btn-brand">
+            <i class="bi bi-plus-lg"></i> Thêm sản phẩm
+        </a>
+    </div>
+
+    @if (items.Count == 0)
+    {
+        <div class="admin-card" style="color:#475569; font-weight:600;">
+            Không có sản phẩm nào phù hợp.
+        </div>
+    }
+    else
+    {
+        <div class="table-card-container">
+            <table class="order-table-clean">
+                <thead>
+                    <tr>
+                        <th style="width:70px; text-align:center;">Mã</th>
+                        <th style="width:74px; text-align:center;">Ảnh</th>
+                        <th>Tên sản phẩm</th>
+                        <th>Danh mục</th>
+                        <th style="text-align:right;">Giá từ</th>
+                        <th style="width:95px; text-align:center;">Biến thể</th>
+                        <th style="width:80px; text-align:center;">Tồn</th>
+                        <th>Trạng thái</th>
+                        <th style="text-align:center;">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in items)
+                    {
+                        string imgUrl = "";
+                        if (!string.IsNullOrWhiteSpace(s.HinhAnh))
+                        {
+                            string raw = s.HinhAnh.Trim();
+                            if (raw.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || raw.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+                            {
+                                imgUrl = raw;
+                            }
+                            else if (raw.StartsWith("~/"))
+                            {
+                                imgUrl = Url.Content(raw);
+                            }
+                            else if (raw.StartsWith("/"))
+                            {
+                                imgUrl = Url.Content("~" + raw);
+                            }
+                            else
+                            {
+                                imgUrl = Url.Content("~/Content/Images/" + raw);
+                            }
+                        }
+
+                        <tr>
+                            <td class="col-ma-dh">#@s.MaSanPham</td>
+                            <td style="text-align:center;">
+                                @if (!string.IsNullOrWhiteSpace(imgUrl))
+                                {
+                                    <img src="@imgUrl"
+                                         alt="@s.TenSanPham"
+                                         class="rounded"
+                                         style="width:48px;height:48px;object-fit:cover;border:1px solid #cbd5e1;" />
+                                }
+                                else
+                                {
+                                    <span class="sdt-nguoi-nhan">Không ảnh</span>
+                                }
+                            </td>
+                            <td class="ten-nguoi-nhan">@s.TenSanPham</td>
+                            <td>@s.TenDanhMuc</td>
+                            <td class="gia-don-hang">
+                                @(s.GiaTu.HasValue ? s.GiaTu.Value.ToString("N0") + " đ" : "Chưa có")
+                            </td>
+                            <td style="text-align:center; font-weight:700;">@s.SoBienThe</td>
+                            <td style="text-align:center; font-weight:800;">@s.TongTon</td>
+                            <td>
+                                @if (s.TrangThai)
+                                {
+                                    <span class="nd-pill nd-pill-active">Đang bán</span>
+                                }
+                                else
+                                {
+                                    <span class="nd-pill nd-pill-locked">Đang ẩn</span>
+                                }
+                            </td>
+                            <td class="text-nowrap" style="text-align:center;">
+                                <a href="@Url.Action("Index", "BienThe", new { area = "Admin", maSanPham = s.MaSanPham })" class="btn-detail-link">Biến thể</a>
+                                <a href="@Url.Action("Index", "HinhAnh", new { area = "Admin", maSanPham = s.MaSanPham })" class="btn-detail-link">Ảnh</a>
+                                <a href="@Url.Action("Edit", "SanPham", new { area = "Admin", id = s.MaSanPham })" class="btn-detail-link">Sửa</a>
+
+                                @using (Html.BeginForm("DoiTrangThai", "SanPham", new { area = "Admin", id = s.MaSanPham }, FormMethod.Post, new { @class = "d-inline" }))
+                                {
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn-save-status">
+                                        @(s.TrangThai ? "Ẩn" : "Mở bán")
+                                    </button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    @if (Model.TongTrang > 1)
+    {
+        <div class="nd-pagination-wrap">
+            <a href="@Url.Action("Index", "SanPham", new { area = "Admin", tuKhoa = Model.TuKhoa, maDanhMuc = Model.MaDanhMuc, trang = Model.Trang - 1 })"
+               class="nd-page-btn @(Model.Trang <= 1 ? "disabled" : "")">
+                &laquo; Trước
+            </a>
+
+            <span class="nd-page-info">Trang @Model.Trang / @Model.TongTrang</span>
+
+            <a href="@Url.Action("Index", "SanPham", new { area = "Admin", tuKhoa = Model.TuKhoa, maDanhMuc = Model.MaDanhMuc, trang = Model.Trang + 1 })"
+               class="nd-page-btn @(Model.Trang >= Model.TongTrang ? "disabled" : "")">
+                Sau &raquo;
+            </a>
+        </div>
+    }
+</div>

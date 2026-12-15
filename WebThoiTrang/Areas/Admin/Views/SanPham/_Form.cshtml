@@ -1,0 +1,68 @@
+﻿@model WebThoiTrang.Areas.Admin.Models.SanPhamFormVM
+
+@Html.ValidationSummary(true, "", new { @class = "text-danger" })
+@Html.HiddenFor(m => m.MaSanPham)
+
+<div class="row mb-3">
+    @Html.LabelFor(m => m.TenSanPham, new { @class = "col-md-2 col-form-label" })
+    <div class="col-md-8">
+        @Html.TextBoxFor(m => m.TenSanPham, new { @class = "form-control" })
+        @Html.ValidationMessageFor(m => m.TenSanPham, "", new { @class = "text-danger" })
+    </div>
+</div>
+<div class="row mb-3">
+    @Html.LabelFor(m => m.MaDanhMuc, new { @class = "col-md-2 col-form-label" })
+    <div class="col-md-8">
+        @Html.DropDownListFor(m => m.MaDanhMuc, Model.DanhMucs, "-- Chọn danh mục --", new { @class = "form-select" })
+        @Html.ValidationMessageFor(m => m.MaDanhMuc, "", new { @class = "text-danger" })
+    </div>
+</div>
+<div class="row mb-3">
+    @Html.LabelFor(m => m.MoTa, new { @class = "col-md-2 col-form-label" })
+    <div class="col-md-8">
+        @Html.TextAreaFor(m => m.MoTa, 6, 60, new { @class = "form-control" })
+    </div>
+</div>
+<div class="row mb-3">
+    @Html.LabelFor(m => m.HinhAnhDaiDien, new { @class = "col-md-2 col-form-label" })
+    <div class="col-md-8">
+        @if (!string.IsNullOrEmpty(Model.HinhAnhDaiDien))
+        {
+            <img src="@Url.Content("~" + Model.HinhAnhDaiDien)" alt="Ảnh đại diện" class="img-thumbnail mb-2" style="max-height:160px" />
+        }
+        <input type="file" name="fileAnhDaiDien" class="form-control" accept=".jpg,.jpeg,.png" data-max-mb="2" />
+        <div class="form-text">JPG hoặc PNG, tối đa 2 MB. @(string.IsNullOrEmpty(Model.HinhAnhDaiDien) ? "" : "Chọn ảnh mới để thay ảnh hiện tại.")</div>
+        @Html.ValidationMessageFor(m => m.HinhAnhDaiDien, "", new { @class = "text-danger" })
+    </div>
+</div>
+<div class="row mb-3">
+    <div class="col-md-8 offset-md-2">
+        <div class="form-check">
+            @Html.CheckBoxFor(m => m.TrangThai, new { @class = "form-check-input" })
+            @Html.LabelFor(m => m.TrangThai, new { @class = "form-check-label" })
+        </div>
+    </div>
+</div>
+<script>
+    document.querySelectorAll('input[type=file][data-max-mb]').forEach(function (el) {
+        var input = el;
+        input.addEventListener('change', function () {
+            var maxOne = parseFloat(input.dataset.maxMb) * 1024 * 1024;
+            var maxTotal = input.dataset.maxTotalMb ? parseFloat(input.dataset.maxTotalMb) * 1024 * 1024 : Infinity;
+            var total = 0;
+            for (var i = 0; i < input.files.length; i++) {
+                var f = input.files[i];
+                total += f.size;
+                if (f.size > maxOne) {
+                    alert('Ảnh "' + f.name + '" vượt quá ' + input.dataset.maxMb + ' MB. Vui lòng chọn ảnh nhỏ hơn.');
+                    input.value = '';
+                    return;
+                }
+            }
+            if (total > maxTotal) {
+                alert('Tổng dung lượng các ảnh vượt quá ' + input.dataset.maxTotalMb + ' MB. Hãy chọn ít ảnh hơn.');
+                input.value = '';
+            }
+        });
+    });
+</script>

@@ -1,0 +1,75 @@
+﻿@model WebThoiTrang.Models.ViewModel.DangKyVM
+@{
+    ViewBag.Title = "Đăng ký tài khoản";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-4 p-md-5 bg-white rounded-4">
+                    <h3 class="fw-bold text-center mb-1">Đăng ký tài khoản</h3>
+                    <p class="text-muted text-center small mb-4">Tạo tài khoản khách hàng NOVEASTORE</p>
+
+                    @using (Html.BeginForm("DangKy", "TaiKhoan", FormMethod.Post))
+                    {
+                        @Html.AntiForgeryToken()
+                        @Html.ValidationSummary(true, "", new { @class = "alert alert-danger py-2 small" })
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                @Html.LabelFor(m => m.TenDangNhap, new { @class = "form-label fw-medium" }) <span class="text-danger">*</span>
+                                @Html.TextBoxFor(m => m.TenDangNhap, new { @class = "form-control py-2", placeholder = "VD: nguyenvana" })
+                                @Html.ValidationMessageFor(m => m.TenDangNhap, "", new { @class = "text-danger small" })
+                            </div>
+                            <div class="col-md-6">
+                                @Html.LabelFor(m => m.HoVaTen, new { @class = "form-label fw-medium" }) <span class="text-danger">*</span>
+                                @Html.TextBoxFor(m => m.HoVaTen, new { @class = "form-control py-2", placeholder = "Nhập họ và tên" })
+                                @Html.ValidationMessageFor(m => m.HoVaTen, "", new { @class = "text-danger small" })
+                            </div>
+                            <div class="col-md-6">
+                                @Html.LabelFor(m => m.Email, new { @class = "form-label fw-medium" }) <span class="text-danger">*</span>
+                                @Html.TextBoxFor(m => m.Email, new { @class = "form-control py-2", type = "email", placeholder = "name@example.com" })
+                                @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger small" })
+                            </div>
+                            <div class="col-md-6">
+                                @Html.LabelFor(m => m.SoDienThoai, new { @class = "form-label fw-medium" })
+                                @Html.TextBoxFor(m => m.SoDienThoai, new { @class = "form-control py-2", placeholder = "Số điện thoại (tuỳ chọn)" })
+                                @Html.ValidationMessageFor(m => m.SoDienThoai, "", new { @class = "text-danger small" })
+                            </div>
+                            <div class="col-md-6">
+                                @Html.LabelFor(m => m.MatKhau, new { @class = "form-label fw-medium" }) <span class="text-danger">*</span>
+                                @Html.PasswordFor(m => m.MatKhau, new { @class = "form-control py-2", placeholder = "Tối thiểu 6 ký tự" })
+                                @Html.ValidationMessageFor(m => m.MatKhau, "", new { @class = "text-danger small" })
+                            </div>
+                            <div class="col-md-6">
+                                @Html.LabelFor(m => m.XacNhanMatKhau, new { @class = "form-label fw-medium" }) <span class="text-danger">*</span>
+                                @Html.PasswordFor(m => m.XacNhanMatKhau, new { @class = "form-control py-2", placeholder = "Nhập lại mật khẩu" })
+                                @Html.ValidationMessageFor(m => m.XacNhanMatKhau, "", new { @class = "text-danger small" })
+                            </div>
+                            <div class="col-12">
+                                @Html.LabelFor(m => m.DiaChi, new { @class = "form-label fw-medium" })
+                                @Html.TextAreaFor(m => m.DiaChi, 2, 40, new { @class = "form-control", placeholder = "Địa chỉ nhận hàng (tuỳ chọn)" })
+                                @Html.ValidationMessageFor(m => m.DiaChi, "", new { @class = "text-danger small" })
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn w-100 py-2 mt-4 fw-semibold text-white rounded-3" style="background-color: var(--brand);">
+                            Đăng ký
+                        </button>
+                    }
+
+                    <hr class="my-4" />
+                    <p class="text-center text-muted small mb-0">
+                        Đã có tài khoản?
+                        @Html.ActionLink("Đăng nhập", "DangNhap", "TaiKhoan", null, new { @class = "fw-semibold text-decoration-none", style = "color: var(--brand);" })
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

@@ -1,0 +1,383 @@
+﻿
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewBag.Title - NOVEASTORE</title>
+    <link rel="icon" type="image/png" href="@Url.Content("~/Content/images/logo.png")" />
+    <link rel="shortcut icon" type="image/x-icon" href="@Url.Content("~/favicon.ico")" />
+    <link rel="apple-touch-icon" href="@Url.Content("~/Content/images/logo.png")" />
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+          rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+          rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+          rel="stylesheet" />
+
+    <style>
+        :root {
+            --brand: #4f6bed;
+            --brand-dark: #354fc4;
+            --ink: #0f172a;
+            --muted: #64748b;
+            --line: #d1dded;
+            --surface: #afc3df;
+            --page: #afc3df;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--page);
+            color: var(--ink);
+        }
+
+        .navbar-custom {
+            background-color: #ffffff;
+            box-shadow: 0 2px 14px rgba(0, 0, 0, .06);
+            padding-top: 14px;
+            padding-bottom: 14px;
+            min-height: 78px;
+        }
+
+        .navbar-brand {
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: var(--brand) !important;
+            margin-right: 0;
+        }
+
+        .navbar-custom .nav-link {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--ink) !important;
+            transition: all .2s ease;
+        }
+
+        .navbar-custom .nav-link:hover {
+            color: var(--brand) !important;
+        }
+
+        .hover-bg {
+            transition: background-color .2s ease, color .2s ease;
+        }
+
+        .hover-bg:hover {
+            background-color: #f1f5f9;
+        }
+
+        @@media (min-width: 992px) {
+            .navbar-custom .container-fluid {
+                position: relative;
+            }
+
+            .navbar-custom .nav-menu-center {
+                position: absolute;
+                left: 50%;
+                top: 50%;
+                transform: translate(-50%, -50%);
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+
+            .navbar-custom .nav-menu-center .nav-link {
+                font-size: 1.22rem;
+                font-weight: 600;
+                letter-spacing: 0.2px;
+                padding: 8px 18px !important;
+                border-radius: 999px;
+            }
+
+            .navbar-custom .nav-menu-center .nav-link:hover {
+                background-color: #f1f5f9;
+                color: var(--brand) !important;
+            }
+        }
+
+        .account-dropdown {
+            min-width: 220px;
+            padding: 8px;
+            border-radius: 12px;
+        }
+
+            .account-dropdown .dropdown-item {
+                padding: 10px 14px;
+                border-radius: 8px;
+            }
+
+                .account-dropdown .dropdown-item:hover {
+                    background: #edf1ff;
+                }
+    </style>
+</head>
+
+<body>
+
+    <!-- HEADER  -->
+    <nav class="navbar navbar-expand-lg navbar-custom sticky-top">
+        <div class="container-fluid px-3 px-md-4 px-xl-5">
+
+            <a class="navbar-brand py-0 d-flex align-items-center"
+               href="@Url.Action("Index", "Home", new { area = "" })"
+               title="NOVEASTORE - Trang chủ">
+                <img src="@Url.Content("~/Content/images/LOGODEN.png")"
+                     alt="NOVEASTORE"
+                     style="height: 48px; width: auto; max-width: 200px; object-fit: contain;" />
+            </a>
+
+            <button class="navbar-toggler"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#navbarNav"
+                    aria-controls="navbarNav"
+                    aria-expanded="false"
+                    aria-label="Mở menu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse"
+                 id="navbarNav">
+
+                <ul class="navbar-nav nav-menu-center mx-auto my-2 my-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link px-3"
+                           href="@Url.Action("Index", "Home", new { area = "" })">
+                            Trang chủ
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link px-3"
+                           href="@Url.Action("Index", "Home", new { area = "", category = "Áo" })">
+                            Áo Kiểu
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link px-3"
+                           href="@Url.Action("Index", "Home", new { area = "", category = "Quần" })">
+                            Quần
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link px-3"
+                           href="@Url.Action("Index", "Home", new { area = "", category = "Váy" })">
+                            Váy
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link px-3"
+                           href="@Url.Action("Index", "Home", new { area = "", category = "Áo Khoác" })">
+                            Áo khoác
+                        </a>
+                    </li>
+                </ul>
+
+                <ul class="navbar-nav ms-auto align-items-lg-center">
+
+                    <li class="nav-item">
+                        @if (WebThoiTrang.Helpers.AuthHelper.DaDangNhap())
+                        {
+                            <a class="nav-link position-relative d-flex align-items-center justify-content-center p-2 rounded-circle hover-bg me-2"
+                               href="@Url.Action("Index", "GioHang", new { area = "" })"
+                               title="Giỏ hàng"
+                               style="width: 44px; height: 44px;">
+                                <i class="fa-solid fa-bag-shopping fs-5"></i>
+
+                                @{
+                                    int soLuongGio =
+                                        WebThoiTrang.Helpers.GioHangHelper
+                                            .DemSoLuong(Session);
+                                }
+
+                                @if (soLuongGio > 0)
+                                {
+                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                                          style="font-size:.65rem; padding: 4px 7px;">
+                                        @soLuongGio
+                                    </span>
+                                }
+                            </a>
+                        }
+                        else
+                        {
+                            <a class="nav-link position-relative d-flex align-items-center justify-content-center p-2 rounded-circle hover-bg me-2"
+                               href="javascript:void(0);"
+                               data-bs-toggle="modal"
+                               data-bs-target="#modalDangNhap"
+                               data-return-url="@Url.Action("Index", "GioHang", new { area = "" })"
+                               title="Giỏ hàng (Đăng nhập để xem)"
+                               style="width: 44px; height: 44px;">
+                                <i class="fa-solid fa-bag-shopping fs-5"></i>
+                            </a>
+                        }
+                    </li>
+
+                    @if (WebThoiTrang.Helpers.AuthHelper.DaDangNhap())
+                    {
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle d-flex align-items-center py-2 px-3 rounded-pill hover-bg fw-semibold"
+                               href="#"
+                               role="button"
+                               data-bs-toggle="dropdown"
+                               aria-expanded="false"
+                               style="font-size: 1rem; color: #1e293b;">
+                                <i class="fa-solid fa-user me-2" style="font-size: 1.15rem; color: var(--brand);"></i>
+                                @WebThoiTrang.Helpers.AuthHelper.LayHoVaTen()
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end account-dropdown">
+                                <li><a class="dropdown-item" href="@Url.Action("Index", "HoSo", new { area = "" })"><i class="fa-regular fa-id-card me-2"></i>Tài khoản của tôi</a></li>
+                                <li><a class="dropdown-item" href="@Url.Action("DonHang", "HoSo", new { area = "" })"><i class="fa-solid fa-box me-2"></i>Đơn hàng của tôi</a></li>
+                                <li><hr class="dropdown-divider" /></li>
+                                @if (WebThoiTrang.Helpers.AuthHelper.LaAdmin())
+                                {
+                                    <li>
+                                        <a class="dropdown-item"
+                                           href="@Url.Action("Index", "Home", new { area = "Admin" })">
+                                            <i class="fa-solid fa-gauge-high me-2"></i>
+                                            Trang quản trị
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <hr class="dropdown-divider" />
+                                    </li>
+                                }
+
+                                <li>
+                                    @using (Html.BeginForm(
+                                        "DangXuat",
+                                        "TaiKhoan",
+                                        new { area = "" },
+                                        FormMethod.Post,
+                                        new { @class = "m-0" }))
+                                    {
+                                        @Html.AntiForgeryToken()
+
+                                        <button type="submit"
+                                                class="dropdown-item text-danger">
+                                            <i class="fa-solid fa-right-from-bracket me-2"></i>
+                                            Đăng xuất
+                                        </button>
+                                    }
+                                </li>
+                            </ul>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link d-flex align-items-center justify-content-center p-2 rounded-circle hover-bg"
+                               href="@Url.Action("DangNhap", "TaiKhoan", new { area = "" })"
+                               data-bs-toggle="modal"
+                               data-bs-target="#modalDangNhap"
+                               title="Đăng nhập / Đăng ký"
+                               style="width: 44px; height: 44px;">
+                                <i class="fa-solid fa-user fs-5"></i>
+                            </a>
+                        </li>
+                    }
+
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- NỘI DUNG WEBSITE -->
+    <div style="min-height:70vh;">
+        @RenderBody()
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="bg-dark text-white pt-5 pb-3 mt-5">
+        <div class="container">
+            <div class="row text-md-start">
+
+                <div class="col-md-4 mb-4">
+                    <a href="@Url.Action("Index", "Home", new { area = "" })"
+                       class="d-inline-block mb-3"
+                       title="NOVEASTORE">
+                        <img src="@Url.Content("~/Content/images/LOGOTRANG.png")"
+                             alt="NOVEASTORE"
+                             style="height: 48px; width: auto; max-width: 190px; object-fit: contain;" />
+                    </a>
+
+                    <p class="text-white-50">
+                        Thời trang hiện đại, tôn vinh phong cách cá nhân của bạn.
+                        Chuyên cung cấp các sản phẩm thời trang nữ chất lượng cao.
+                    </p>
+                </div>
+
+                <div class="col-md-4 mb-4">
+                    <h5 class="text-uppercase fw-bold mb-3">
+                        Liên hệ
+                    </h5>
+
+                    <p class="text-white-50 mb-2">
+                        <i class="fa-solid fa-location-dot me-2"></i>
+                        828 Sư Vạn Hạnh, Quận 10, TP.HCM
+                    </p>
+
+                    <p class="text-white-50 mb-2">
+                        <i class="fa-solid fa-phone me-2"></i>
+                        +84 123 456 789
+                    </p>
+
+                    <p class="text-white-50 mb-2">
+                        <i class="fa-solid fa-envelope me-2"></i>
+                        contact@noveastore.com
+                    </p>
+                </div>
+
+                <div class="col-md-4 mb-4">
+                    <h5 class="text-uppercase fw-bold mb-3">
+                        Thành viên nhóm
+                    </h5>
+
+                    <ul class="list-unstyled text-white-50">
+                        <li class="mb-2">
+                            <i class="fa-solid fa-user me-2"></i>
+                            Nguyễn Trần Hoàng Anh - 25DH110278
+                        </li>
+
+                        <li class="mb-2">
+                            <i class="fa-solid fa-user me-2"></i>
+                            Nguyễn Huỳnh Thiên Bửu - 25DH230039
+                        </li>
+
+                        <li class="mb-2">
+                            <i class="fa-solid fa-user me-2"></i>
+                            Nguyễn Thị Thùy Linh - 25DH190145
+                        </li>
+
+                        <li class="mb-2">
+                            <i class="fa-solid fa-user me-2"></i>
+                            Trà Thị Diễm Quỳnh - 25DH112222
+                        </li>
+                    </ul>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="text-center p-3 mt-3 border-top border-secondary text-white-50"
+             style="font-size:.9rem;">
+            © Đồ án Lập trình Web - Nhóm 2.
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    @Scripts.Render("~/bundles/jquery")
+    @RenderSection("scripts", required: false)
+
+    @if (!WebThoiTrang.Helpers.AuthHelper.DaDangNhap())
+    {
+        @Html.Partial("_ModalDangNhap")
+    }
+
+    @Html.Partial("_ChatBot")
+</body>
+</html>

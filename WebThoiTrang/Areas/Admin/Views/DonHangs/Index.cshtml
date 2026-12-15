@@ -1,0 +1,291 @@
+﻿@model IEnumerable<WebThoiTrang.Models.DonHang>
+@{
+    ViewBag.Title = "Quản lý đơn hàng";
+
+    var dsDonHang = Model ?? Enumerable.Empty<WebThoiTrang.Models.DonHang>();
+    int? updatedOrderId = TempData["UpdatedOrderId"] != null ? (int?)TempData["UpdatedOrderId"] : null;
+
+    int tongDon = ViewBag.TongDonHang != null ? (int)ViewBag.TongDonHang : dsDonHang.Count();
+    int giaoThanhCong = ViewBag.SoGiaoThanhCong != null
+        ? (int)ViewBag.SoGiaoThanhCong
+        : dsDonHang.Count(d => d.TrangThaiDonHang == "Đã hoàn thành" || d.TrangThaiDonHang == "Đã giao");
+    int donChoXuLy = ViewBag.SoDonChoXuLy != null
+        ? (int)ViewBag.SoDonChoXuLy
+        : dsDonHang.Count(d => d.TrangThaiDonHang == "Chờ xác nhận" || d.TrangThaiDonHang == "Đang chờ xử lý");
+    int dangGiaoHang = ViewBag.SoDangGiaoHang != null
+        ? (int)ViewBag.SoDangGiaoHang
+        : dsDonHang.Count(d => d.TrangThaiDonHang == "Đã đi đơn" ||
+                               d.TrangThaiDonHang == "Đang giao" ||
+                               d.TrangThaiDonHang == "Đang giao hàng");
+    int donHuy = ViewBag.SoDonHuy != null
+        ? (int)ViewBag.SoDonHuy
+        : dsDonHang.Count(d => d.TrangThaiDonHang == "Đã hủy" || d.TrangThaiDonHang == "Hủy đơn hàng");
+
+    string currentReturnUrl = Request.RawUrl;
+}
+
+@functions {
+    string ChuanHoaTrangThai(string tt)
+    {
+        var val = (tt ?? "").Trim();
+        var lower = val.ToLower();
+
+        if (lower == "đã giao" || lower == "đã hoàn thành")
+            return "Đã hoàn thành";
+        if (lower == "đã đi đơn" || lower == "đang giao" || lower == "đang giao hàng")
+            return "Đang giao hàng";
+        if (lower == "đang chờ xử lý" || lower == "chờ xác nhận")
+            return "Chờ xác nhận";
+        if (lower == "hủy đơn hàng" || lower == "đã hủy")
+            return "Đã hủy";
+
+        return val;
+    }
+
+    string LayClassTrangThai(string tt)
+    {
+        switch (ChuanHoaTrangThai(tt).ToLower())
+        {
+            case "chờ xác nhận": return "st-cho-xac-nhan";
+            case "đã xác nhận": return "st-da-xac-nhan";
+            case "đã đóng gói": return "st-da-dong-goi";
+            case "đang giao hàng": return "st-dang-giao-hang";
+            case "đã hoàn thành": return "st-da-hoan-thanh";
+            case "đã hủy": return "st-da-huy";
+            default: return "st-mac-dinh";
+        }
+    }
+
+    bool LaDonHuy(string tt)
+    {
+        return ChuanHoaTrangThai(tt).Equals("Đã hủy", StringComparison.OrdinalIgnoreCase);
+    }
+}
+
+<style>
+    .row-sub-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 5px;
+    }
+
+    .btn-edit-link {
+        display: inline-block;
+        padding: 3px 9px;
+        font-size: 12px;
+        font-weight: 600;
+        color: #b45309 !important;
+        background-color: #fffbeb;
+        border: 1px solid #fcd34d;
+        border-radius: 4px;
+        text-decoration: none !important;
+    }
+
+        .btn-edit-link:hover {
+            background-color: #fef3c7;
+        }
+
+    .btn-delete-link {
+        display: inline-block;
+        padding: 3px 9px;
+        font-size: 12px;
+        font-weight: 600;
+        color: #b91c1c !important;
+        background-color: #fef2f2;
+        border: 1px solid #fca5a5;
+        border-radius: 4px;
+        text-decoration: none !important;
+    }
+
+        .btn-delete-link:hover {
+            background-color: #fee2e2;
+        }
+</style>
+
+<div class="order-page-wrap">
+    <!-- Thanh tìm kiếm -->
+    <div class="search-toolbar">
+        @using (Html.BeginForm("Index", "DonHangs", new { area = "Admin" }, FormMethod.Get, new { @class = "search-form-group" }))
+        {
+            if (!string.IsNullOrWhiteSpace(ViewBag.TrangThaiHienTai as string))
+            {
+                <input type="hidden" name="trangThai" value="@ViewBag.TrangThaiHienTai" />
+            }
+            <input type="text"
+                   name="tuKhoa"
+                   value="@ViewBag.TuKhoa"
+                   class="search-input-box"
+                   placeholder="Tìm #mã đơn, tên người nhận, SĐT, sản phẩm..." />
+            <button type="submit" class="btn-search-main">Tìm kiếm</button>
+            if (!string.IsNullOrWhiteSpace(ViewBag.TuKhoa as string) || !string.IsNullOrWhiteSpace(ViewBag.TrangThaiHienTai as string))
+            {
+                <a href="@Url.Action("Index", "DonHangs", new { area = "Admin" })" class="btn-reset-main">Đặt lại</a>
+            }
+        }
+        <div style="display:flex;align-items:center;gap:12px;">
+            <a href="@Url.Action("Create", "DonHangs", new { area = "Admin" })" class="btn-brand" style="text-decoration:none;">
+                <i class="bi bi-plus-lg"></i> Tạo đơn hàng
+            </a>
+            <div style="font-size:12.5px; color:#64748b;">
+                Đang hiển thị: <strong>@dsDonHang.Count()</strong> đơn hàng
+            </div>
+        </div>
+    </div>
+
+    <!-- Các thẻ thống kê KPI -->
+    <div class="kpi-grid">
+        <div class="kpi-card kpi-blue">
+            <div class="kpi-card-body">
+                <div class="kpi-card-number">@tongDon</div>
+                <div class="kpi-card-label">Đơn hàng</div>
+            </div>
+            <a href="@Url.Action("Index", "DonHangs", new { area = "Admin" })" class="kpi-card-footer">Xem chi tiết</a>
+        </div>
+
+        <div class="kpi-card kpi-green">
+            <div class="kpi-card-body">
+                <div class="kpi-card-number">@giaoThanhCong</div>
+                <div class="kpi-card-label">Giao hàng thành công</div>
+            </div>
+            <a href="@Url.Action("Index", "DonHangs", new { area = "Admin", trangThai = "Đã hoàn thành" })" class="kpi-card-footer">Xem chi tiết</a>
+        </div>
+
+        <div class="kpi-card kpi-orange">
+            <div class="kpi-card-body">
+                <div class="kpi-card-number">@donChoXuLy</div>
+                <div class="kpi-card-label">Đơn hàng chờ xử lý</div>
+            </div>
+            <a href="@Url.Action("Index", "DonHangs", new { area = "Admin", trangThai = "Đơn hàng chờ xử lý" })" class="kpi-card-footer">Xem chi tiết</a>
+        </div>
+
+        <div class="kpi-card kpi-blue">
+            <div class="kpi-card-body">
+                <div class="kpi-card-number">@dangGiaoHang</div>
+                <div class="kpi-card-label">Đang giao hàng</div>
+            </div>
+            <a href="@Url.Action("Index", "DonHangs", new { area = "Admin", trangThai = "Đang giao hàng" })" class="kpi-card-footer">Xem chi tiết</a>
+        </div>
+
+        <div class="kpi-card kpi-red">
+            <div class="kpi-card-body">
+                <div class="kpi-card-number">@donHuy</div>
+                <div class="kpi-card-label">Đơn hủy</div>
+            </div>
+            <a href="@Url.Action("Index", "DonHangs", new { area = "Admin", trangThai = "Đã hủy" })" class="kpi-card-footer">Xem chi tiết</a>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+    }
+
+    <!-- Bảng danh sách đơn hàng -->
+    <div class="table-card-container">
+        <table class="table order-table-clean">
+            <thead>
+                <tr>
+                    <th style="width: 75px; text-align: center;">Mã ĐH</th>
+                    <th style="width: 180px; text-align: left;">Khách hàng</th>
+                    <th style="width: 210px; text-align: left;">Sản phẩm đặt mua</th>
+                    <th style="width: 115px; text-align: right;">Tổng tiền</th>
+                    <th style="width: 140px; text-align: left;">Thanh toán</th>
+                    <th style="width: 145px; text-align: center;">Ngày đặt</th>
+                    <th style="width: 145px; text-align: center;">Trạng thái</th>
+                    <th style="width: 255px; text-align: left;">Cập nhật</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in dsDonHang)
+                {
+                    string trangThaiHienThi = ChuanHoaTrangThai(item.TrangThaiDonHang);
+                    bool daHuy = LaDonHuy(item.TrangThaiDonHang);
+                    bool laDongVuaCapNhat = updatedOrderId.HasValue && updatedOrderId.Value == item.MaDonHang;
+                    string rowClass = (daHuy ? "row-don-huy " : "") + (laDongVuaCapNhat ? "row-vua-cap-nhat" : "");
+
+                    string sdtHienThi = !string.IsNullOrWhiteSpace(item.SoDienThoaiNhan)
+                        ? item.SoDienThoaiNhan
+                        : (item.NguoiDung != null ? item.NguoiDung.SoDienThoai : "");
+
+                    <tr id="don-hang-@item.MaDonHang" class="@rowClass.Trim()">
+                        <td class="col-ma-dh">#@item.MaDonHang</td>
+
+                        <td>
+                            <div class="ten-nguoi-nhan">@item.TenNguoiNhan</div>
+                            @if (!string.IsNullOrWhiteSpace(sdtHienThi))
+                            {
+                                <div class="sdt-nguoi-nhan">SĐT: @sdtHienThi</div>
+                            }
+                        </td>
+
+                        <td>
+                            @if (item.ChiTietDonHangs != null && item.ChiTietDonHangs.Any())
+                            {
+                                <ul class="product-list-clean">
+                                    @foreach (var ct in item.ChiTietDonHangs)
+                                    {
+                                        <li>@ct.TenSanPham (@ct.KichCo / @ct.MauSac) x <strong>@ct.SoLuong</strong></li>
+                                    }
+                                </ul>
+                            }
+                            else
+                            {
+                                <span class="text-muted">Chưa có chi tiết</span>
+                            }
+                        </td>
+
+                        <td class="gia-don-hang">
+                            @(daHuy ? "0 đ" : string.Format("{0:N0} đ", item.TongTien))
+                        </td>
+
+                        <td>
+                            <div class="pt-thanh-toan">@item.PhuongThucThanhToan</div>
+                            <span class="tt-thanh-toan" style="color:@(item.TrangThaiThanhToan == "Đã thanh toán" ? "#15803d" : "#0284c7");">
+                                @item.TrangThaiThanhToan
+                            </span>
+                        </td>
+
+                        <td style="text-align: center;">
+                            <span class="ngay-dat-text">@item.NgayDatHang.ToString("dd/MM/yyyy HH:mm")</span>
+                        </td>
+
+                        <td style="text-align: center;">
+                            <span class="status-pill @LayClassTrangThai(item.TrangThaiDonHang)">
+                                @trangThaiHienThi
+                            </span>
+                        </td>
+
+                        <td>
+                            @using (Html.BeginForm("UpdateStatus", "DonHangs", new { area = "Admin" }, FormMethod.Post, new { @class = "action-update-form" }))
+                            {
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@item.MaDonHang" />
+                                <input type="hidden" name="returnUrl" value="@currentReturnUrl" />
+                                <select name="trangThaiMoi" class="select-status-compact">
+                                    <option value="Chờ xác nhận" @(trangThaiHienThi == "Chờ xác nhận" ? "selected" : "")>Chờ xác nhận</option>
+                                    <option value="Đã xác nhận" @(trangThaiHienThi == "Đã xác nhận" ? "selected" : "")>Đã xác nhận</option>
+                                    <option value="Đã đóng gói" @(trangThaiHienThi == "Đã đóng gói" ? "selected" : "")>Đã đóng gói</option>
+                                    <option value="Đang giao hàng" @(trangThaiHienThi == "Đang giao hàng" ? "selected" : "")>Đang giao hàng</option>
+                                    <option value="Đã hoàn thành" @(trangThaiHienThi == "Đã hoàn thành" ? "selected" : "")>Đã hoàn thành</option>
+                                    <option value="Đã hủy" @(trangThaiHienThi == "Đã hủy" ? "selected" : "")>Đã hủy</option>
+                                </select>
+                                <button type="submit" class="btn-save-status">Lưu</button>
+                            }
+
+                            <div class="row-sub-actions">
+                                <a href="@Url.Action("Details", "DonHangs", new { area = "Admin", id = item.MaDonHang })" class="btn-detail-link">Chi tiết</a>
+                                <a href="@Url.Action("Edit", "DonHangs", new { area = "Admin", id = item.MaDonHang })" class="btn-edit-link">Sửa</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

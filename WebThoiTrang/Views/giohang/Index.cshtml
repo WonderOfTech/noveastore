@@ -1,0 +1,618 @@
+﻿
+@model List<WebThoiTrang.Controllers.GioHangItem>
+
+@{
+    ViewBag.Title = "Giỏ hàng";
+    decimal tongTien = 0;
+}
+
+<style>
+    .nv-cart-page {
+        min-height: calc(100vh - 65px);
+        padding: 55px 0 90px;
+        color: #24304c;
+        background: radial-gradient( ellipse 55% 28% at 90% 16%, rgba(255, 193, 213, .42), transparent 90% ), radial-gradient( ellipse 55% 28% at 5% 48%, rgba(204, 194, 255, .40), transparent 90% ), radial-gradient( ellipse 55% 25% at 85% 85%, rgba(255, 223, 191, .45), transparent 90% ), linear-gradient( 150deg, #fffaf7 0%, #f7f3ff 45%, #fff5ee 100% );
+    }
+
+        .nv-cart-page .cart-heading {
+            font-size: 32px;
+            font-weight: 800;
+            color: #263454;
+            margin-bottom: 30px;
+        }
+
+            .nv-cart-page .cart-heading i {
+                color: #5369db;
+                margin-right: 12px;
+            }
+
+        .nv-cart-page .cart-card {
+            background: #ffffff;
+            border: 1px solid rgba(235,224,235,.95);
+            border-radius: 22px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(68,50,91,.10);
+        }
+
+        .nv-cart-page .cart-product {
+            padding: 22px 0;
+            border-bottom: 1px solid #ece8f0;
+        }
+
+            .nv-cart-page .cart-product:first-child {
+                padding-top: 0;
+            }
+
+            .nv-cart-page .cart-product:last-child {
+                border-bottom: none;
+                padding-bottom: 0;
+            }
+
+        .nv-cart-page .cart-image {
+            width: 100%;
+            height: 115px;
+            object-fit: cover;
+            object-position: center;
+            border-radius: 14px;
+            background: #f8f5f8;
+            border: 1px solid #f1ecf2;
+        }
+
+        .nv-cart-page .cart-name {
+            font-size: 16px;
+            font-weight: 700;
+            line-height: 1.5;
+            color: #263454;
+            text-decoration: none;
+        }
+
+            .nv-cart-page .cart-name:hover {
+                color: #5369db;
+            }
+
+        .nv-cart-page .cart-variant {
+            color: #798197;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        .nv-cart-page .cart-unit-price {
+            font-weight: 600;
+            color: #334155;
+            white-space: nowrap;
+        }
+
+        /* NÚT CỘNG TRỪ */
+        .nv-cart-page .cart-quantity {
+            display: inline-flex;
+            align-items: center;
+            height: 42px;
+            border: 1px solid #e2ddec;
+            border-radius: 12px;
+            background: #ffffff;
+            overflow: hidden;
+        }
+
+            .nv-cart-page .cart-quantity form {
+                display: flex;
+                margin: 0;
+            }
+
+            .nv-cart-page .cart-quantity button {
+                width: 40px;
+                height: 42px;
+                border: none;
+                background: #f8f7fc;
+                color: #5369db;
+                font-size: 21px;
+                font-weight: 600;
+                cursor: pointer;
+                transition: .2s;
+            }
+
+                .nv-cart-page .cart-quantity button:hover:not(:disabled) {
+                    background: #ece9ff;
+                    color: #354fc4;
+                }
+
+                .nv-cart-page .cart-quantity button:disabled {
+                    color: #b9bfcd;
+                    background: #f8f8fa;
+                    cursor: not-allowed;
+                }
+
+        .nv-cart-page .cart-quantity-value {
+            min-width: 42px;
+            text-align: center;
+            font-weight: 700;
+            color: #263454;
+        }
+
+        .nv-cart-page .cart-price {
+            color: #ec4879;
+            font-weight: 800;
+            font-size: 19px;
+            white-space: nowrap;
+        }
+
+        .nv-cart-page .cart-delete {
+            display: inline-block;
+            margin-top: 10px;
+            font-size: 13px;
+            color: #e54865;
+            text-decoration: none;
+        }
+
+            .nv-cart-page .cart-delete:hover {
+                color: #c92e4b;
+                text-decoration: underline;
+            }
+
+        /* TÓM TẮT ĐƠN */
+        .nv-cart-page .cart-summary {
+            position: sticky;
+            top: 95px;
+        }
+
+            .nv-cart-page .cart-summary h4 {
+                color: #263454;
+                font-weight: 800;
+                font-size: 23px;
+            }
+
+        .nv-cart-page .cart-summary-line {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 20px;
+            color: #737b8c;
+        }
+
+        .nv-cart-page .cart-summary hr {
+            border-color: #e9dfe9;
+            opacity: 1;
+            margin: 23px 0;
+        }
+
+        .nv-cart-page .cart-total {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 27px;
+        }
+
+            .nv-cart-page .cart-total strong {
+                font-size: 19px;
+                color: #263454;
+            }
+
+        .nv-cart-page .cart-total-price {
+            color: #ec4879;
+            font-size: 26px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .nv-cart-page .cart-checkout {
+            display: block;
+            width: 100%;
+            padding: 16px 14px;
+            border: none;
+            border-radius: 40px;
+            background: #5369db;
+            color: white;
+            text-align: center;
+            text-decoration: none;
+            font-weight: 800;
+            transition: .2s;
+        }
+
+            .nv-cart-page .cart-checkout:hover {
+                background: #354fc4;
+                color: white;
+                transform: translateY(-2px);
+                box-shadow: 0 8px 20px rgba(83,105,219,.22);
+            }
+
+        .nv-cart-page .cart-continue {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #737b8c;
+            text-decoration: none;
+        }
+
+            .nv-cart-page .cart-continue:hover {
+                color: #5369db;
+            }
+
+        .nv-cart-page .cart-stock-warning {
+            color: #e54865;
+            font-size: 12px;
+            margin-top: 7px;
+        }
+
+    @@media (max-width: 991px) {
+        .nv-cart-page .cart-summary {
+            position: static;
+        }
+    }
+
+    @@media (max-width: 767px) {
+        .nv-cart-page {
+            padding: 30px 0 60px;
+        }
+
+            .nv-cart-page .cart-heading {
+                font-size: 25px;
+            }
+
+            .nv-cart-page .cart-card {
+                padding: 18px;
+                border-radius: 17px;
+            }
+
+            .nv-cart-page .cart-image {
+                height: 95px;
+            }
+
+            .nv-cart-page .cart-name {
+                font-size: 14px;
+            }
+
+            .nv-cart-page .cart-quantity button {
+                width: 34px;
+            }
+
+            .nv-cart-page .cart-quantity-value {
+                min-width: 34px;
+            }
+
+            .nv-cart-page .cart-price {
+                font-size: 16px;
+            }
+    }
+</style>
+
+<div class="nv-cart-page">
+    <div class="container">
+
+        <h2 class="cart-heading">
+            <i class="fa-solid fa-bag-shopping"></i>
+            Giỏ hàng của bạn
+        </h2>
+
+        @if (TempData["ThongBao"] != null)
+        {
+            <div class="alert alert-success rounded-3">
+                @TempData["ThongBao"]
+            </div>
+        }
+
+        @if (TempData["Loi"] != null)
+        {
+            <div class="alert alert-danger rounded-3">
+                @TempData["Loi"]
+            </div>
+        }
+
+        @if (Model == null || Model.Count == 0)
+        {
+            <div class="cart-card text-center py-5">
+
+                <i class="fa-solid fa-cart-shopping mb-3"
+                   style="font-size:50px;color:#a4a8bc;"></i>
+
+                <h4 class="fw-bold">
+                    Giỏ hàng đang trống
+                </h4>
+
+                <p class="text-muted mt-3">
+                    Hãy khám phá và thêm những sản phẩm yêu thích nhé.
+                </p>
+
+                <a href="@Url.Action("Index", "Home")"
+                   class="cart-checkout mx-auto mt-4"
+                   style="max-width:250px;">
+                    Tiếp tục mua sắm
+                </a>
+
+            </div>
+        }
+        else
+        {
+            <div class="row g-4">
+
+                <!-- DANH SÁCH SẢN PHẨM -->
+                <div class="col-lg-8">
+
+                    <div class="cart-card">
+
+                        @foreach (var item in Model)
+                        {
+                            var bienThe = item.BienThe;
+
+                            if (bienThe == null)
+                            {
+                                continue;
+                            }
+
+                            var sanPham = bienThe.SanPham;
+
+                            int maSanPham = sanPham != null
+                                ? sanPham.MaSanPham
+                                : 0;
+
+                            string tenSanPham = sanPham != null
+                                ? sanPham.TenSanPham
+                                : "Sản phẩm";
+
+                            // ẢNH ĐÚNG VỚI THƯ MỤC CLONE CỦA NHÓM
+                            // sp1.jpg, sp2.jpg, ..., sp37.jpg
+                            string hinhAnh = maSanPham > 0
+                                ? Url.Content(
+                                    "~/Content/images/sanpham/sp" +
+                                    maSanPham + ".jpg")
+                                : "";
+
+                            decimal donGia = bienThe.GiaBan;
+
+                            decimal thanhTien =
+                                donGia * item.SoLuong;
+
+                            tongTien += thanhTien;
+
+                            bool coTheGiam = item.SoLuong > 1;
+
+                            <div class="cart-product">
+
+                                <div class="row align-items-center g-3">
+
+                                    <!-- ẢNH SẢN PHẨM -->
+                                    <div class="col-3 col-md-2">
+
+                                        @if (maSanPham > 0)
+                                        {
+                                            <a href="@Url.Action(
+                                                "ChiTiet",
+                                                "SanPham",
+                                                new { id = maSanPham })">
+
+                                                <img src="@hinhAnh"
+                                                     alt="@tenSanPham"
+                                                     class="cart-image"
+                                                     loading="lazy" />
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            <div class="cart-image d-flex align-items-center justify-content-center">
+                                                <i class="fa-regular fa-image text-muted"></i>
+                                            </div>
+                                        }
+
+                                    </div>
+
+                                    <!-- THÔNG TIN -->
+                                    <div class="col-9 col-md-4">
+
+                                        @if (maSanPham > 0)
+                                        {
+                                            <a href="@Url.Action(
+                                                "ChiTiet",
+                                                "SanPham",
+                                                new { id = maSanPham })"
+                                               class="cart-name">
+
+                                                @tenSanPham
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            <span class="cart-name">
+                                                @tenSanPham
+                                            </span>
+                                        }
+
+                                        <div class="cart-variant">
+                                            Phân loại:
+                                            @bienThe.KichCo /
+                                            @bienThe.MauSac
+                                        </div>
+
+                                    </div>
+
+                                    <!-- ĐƠN GIÁ -->
+                                    <div class="col-4 col-md-2 text-md-center">
+
+                                        <span class="d-md-none text-muted small">
+                                            Giá:
+                                        </span>
+
+                                        <span class="cart-unit-price">
+                                            @donGia.ToString("N0") đ
+                                        </span>
+
+                                    </div>
+
+                                    <!-- CỘNG TRỪ -->
+                                    <div class="col-4 col-md-2 text-md-center">
+
+                                        <div class="cart-quantity">
+
+                                            @using (Html.BeginForm(
+                                                "ThayDoi",
+                                                "GioHang",
+                                                FormMethod.Post,
+                                                new { @class = "cart-quantity-form" }))
+                                            {
+                                                @Html.AntiForgeryToken()
+
+                                                <input type="hidden"
+                                                       name="maBienThe"
+                                                       value="@bienThe.MaBienThe" />
+
+                                                <input type="hidden"
+                                                       name="thayDoi"
+                                                       value="-1" />
+
+                                                if (coTheGiam)
+                                                {
+                                                    <button type="submit"
+                                                            title="Giảm số lượng">
+                                                        −
+                                                    </button>
+                                                }
+                                                else
+                                                {
+                                                    <button type="button"
+                                                            disabled="disabled"
+                                                            title="Số lượng tối thiểu là 1">
+                                                        −
+                                                    </button>
+                                                }
+                                            }
+
+                                            <span class="cart-quantity-value">
+                                                @item.SoLuong
+                                            </span>
+
+                                            @using (Html.BeginForm(
+                                                "ThayDoi",
+                                                "GioHang",
+                                                FormMethod.Post,
+                                                new { @class = "cart-quantity-form" }))
+                                            {
+                                                @Html.AntiForgeryToken()
+
+                                                <input type="hidden"
+                                                       name="maBienThe"
+                                                       value="@bienThe.MaBienThe" />
+
+                                                <input type="hidden"
+                                                       name="thayDoi"
+                                                       value="1" />
+
+                                                <button type="submit"
+                                                        title="Tăng số lượng">
+                                                    +
+                                                </button>
+                                            }
+
+                                        </div>
+
+                                    </div>
+
+                                    <!-- THÀNH TIỀN -->
+                                    <div class="col-4 col-md-2 text-end">
+
+                                        <div class="cart-price">
+                                            @thanhTien.ToString("N0") đ
+                                        </div>
+
+                                        <a href="@Url.Action(
+                                            "Xoa",
+                                            "GioHang",
+                                            new { maBienThe = bienThe.MaBienThe })"
+                                           class="cart-delete"
+                                           onclick="return confirm('Bạn muốn xóa sản phẩm này khỏi giỏ hàng?');">
+
+                                            <i class="fa-solid fa-trash-can me-1"></i>
+                                            Xóa
+                                        </a>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+                        }
+
+                    </div>
+                </div>
+
+                <!-- TÓM TẮT ĐƠN HÀNG -->
+                <div class="col-lg-4">
+
+                    <div class="cart-card cart-summary">
+
+                        <h4 class="mb-4">
+                            Tóm tắt đơn hàng
+                        </h4>
+
+                        <div class="cart-summary-line">
+
+                            <span>Tạm tính</span>
+
+                            <span>
+                                @tongTien.ToString("N0") đ
+                            </span>
+
+                        </div>
+
+                        <div class="cart-summary-line">
+
+                            <span>Phí vận chuyển</span>
+
+                            <strong class="text-success">
+                                Miễn phí
+                            </strong>
+
+                        </div>
+
+                        <hr />
+
+                        <div class="cart-total">
+
+                            <strong>
+                                Tổng cộng
+                            </strong>
+
+                            <span class="cart-total-price">
+                                @tongTien.ToString("N0") đ
+                            </span>
+
+                        </div>
+
+                        <a href="@Url.Action("ThanhToan", "GioHang")"
+                           class="cart-checkout">
+
+                            TIẾN HÀNH THANH TOÁN
+                        </a>
+
+                        <a href="@Url.Action("Index", "Home")"
+                           class="cart-continue">
+
+                            <i class="fa-solid fa-arrow-left me-2"></i>
+                            Mua thêm sản phẩm
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+        }
+
+    </div>
+</div>
+
+<script>
+    document.querySelectorAll(".cart-quantity-form")
+        .forEach(function (form) {
+
+            form.addEventListener("submit", function () {
+
+                var button = form.querySelector(
+                    'button[type="submit"]'
+                );
+
+                if (button) {
+                    button.disabled = true;
+                }
+
+            });
+
+        });
+</script>

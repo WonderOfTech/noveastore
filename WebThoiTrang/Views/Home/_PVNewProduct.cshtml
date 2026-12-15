@@ -1,0 +1,264 @@
+﻿
+@using System
+@using System.Linq
+@using System.IO
+@using PagedList
+@using PagedList.Mvc
+
+@model WebThoiTrang.Models.ViewModel.HomeProductVM
+
+@{
+    string danhMuc = ViewBag.CategoryHienTai == null
+        ? ""
+        : Convert.ToString(ViewBag.CategoryHienTai);
+
+    string tuKhoa = Model == null
+        ? ""
+        : (Model.SearchTerm ?? "");
+
+    bool dangLoc =
+        !string.IsNullOrWhiteSpace(danhMuc);
+
+    bool dangTimKiem =
+        !string.IsNullOrWhiteSpace(tuKhoa);
+}
+
+@if (Model != null &&
+     Model.NewProducts != null &&
+     Model.NewProducts.Any())
+{
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mt-5 mb-4 border-bottom pb-3">
+
+        <div>
+            <h3 class="fw-bold mb-2">
+
+                @if (dangLoc)
+                {
+                    <text>Tất cả sản phẩm: @danhMuc</text>
+                }
+                else if (dangTimKiem)
+                {
+                    <text>Kết quả tìm kiếm</text>
+                }
+                else
+                {
+                    <text>Sản phẩm mới nhất</text>
+                }
+
+            </h3>
+
+            @if (dangLoc || dangTimKiem)
+            {
+                <p class="text-muted small mb-0">
+                    Tìm thấy
+                    <strong>@Model.NewProducts.TotalItemCount</strong>
+                    sản phẩm phù hợp.
+                </p>
+            }
+        </div>
+
+        @if (dangLoc)
+        {
+            <a href="@Url.Action("Index", "Home")"
+               class="text-decoration-none fw-semibold"
+               style="color:#5369db;">
+
+                <i class="fa-solid fa-arrow-left me-1"></i>
+                Xem tất cả danh mục
+            </a>
+        }
+
+    </div>
+
+    <div class="row g-4">
+
+        @foreach (var product in Model.NewProducts)
+        {
+            var gia = product.BienTheSanPhams
+                .FirstOrDefault(b => b.TrangThai)?.GiaBan ?? 0;
+
+            string tenAnh = Path.GetFileName(
+                (product.HinhAnhDaiDien ?? "")
+                    .Trim()
+                    .Replace("\\", "/")
+            );
+
+            string tenFile = tenAnh.StartsWith(
+                "sp",
+                StringComparison.OrdinalIgnoreCase
+            )
+                ? tenAnh
+                : "sp" + tenAnh;
+
+            if (string.IsNullOrWhiteSpace(tenAnh))
+            {
+                tenFile = "sp" + product.MaSanPham + ".jpg";
+            }
+
+            string duongDanAnh = Url.Content(
+                "~/Content/images/sanpham/" + tenFile
+            );
+
+            <div class="col-6 col-md-3 mb-4">
+
+                <div class="card h-100 border-0 shadow-sm"
+                     style="border-radius:16px;overflow:hidden;">
+
+                    <div class="position-relative overflow-hidden">
+
+                        <a href="@Url.Action(
+                            "ChiTiet",
+                            "SanPham",
+                            new { id = product.MaSanPham })">
+
+                            <img src="@duongDanAnh"
+                                 class="card-img-top"
+                                 alt="@product.TenSanPham"
+                                 loading="lazy"
+                                 style="height:280px;object-fit:cover;" />
+                        </a>
+
+                        <span class="position-absolute top-0 start-0 bg-white text-dark px-3 py-1 m-2 rounded-pill small fw-bold shadow-sm">
+                            @(product.DanhMuc != null
+                                ? product.DanhMuc.TenDanhMuc
+                                : "Thời trang")
+                        </span>
+
+                    </div>
+
+                    <div class="card-body text-center bg-white p-4 d-flex flex-column">
+
+                        <h6 class="card-title fw-bold text-truncate"
+                            title="@product.TenSanPham">
+
+                            <a href="@Url.Action(
+                                "ChiTiet",
+                                "SanPham",
+                                new { id = product.MaSanPham })"
+                               class="text-decoration-none text-dark">
+
+                                @product.TenSanPham
+                            </a>
+
+                        </h6>
+
+                        <p class="text-danger fw-bold fs-5 mt-auto mb-2">
+                            @gia.ToString("N0") đ
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+        }
+
+    </div>
+
+    if (Model.NewProducts.PageCount > 1)
+    {
+        <div class="d-flex flex-column align-items-center mt-4 mb-3 nv-pager">
+
+            <style>
+                /* Thanh phân trang: PagedList chỉ in ra ul.pagination > li > a trơn, nên tự thêm style */
+                .nv-pager .pagination {
+                    display: flex;
+                    flex-wrap: wrap;
+                    justify-content: center;
+                    gap: 6px;
+                    list-style: none;
+                    padding: 0;
+                    margin: 0;
+                }
+
+                    .nv-pager .pagination > li > a,
+                    .nv-pager .pagination > li > span {
+                        display: inline-flex;
+                        align-items: center;
+                        justify-content: center;
+                        min-width: 40px;
+                        height: 40px;
+                        padding: 0 12px;
+                        border-radius: 12px;
+                        border: 1px solid #e3e6f0;
+                        background: #fff;
+                        color: #354fc4;
+                        font-weight: 600;
+                        text-decoration: none;
+                        box-shadow: 0 2px 6px rgba(17, 28, 59, .06);
+                        transition: background .15s, color .15s;
+                    }
+
+                        .nv-pager .pagination > li > a:hover {
+                            background: #eef1ff;
+                        }
+
+                    .nv-pager .pagination > li.active > a,
+                    .nv-pager .pagination > li.active > span {
+                        background: #5369db;
+                        border-color: #5369db;
+                        color: #fff;
+                    }
+
+                    .nv-pager .pagination > li.disabled > a,
+                    .nv-pager .pagination > li.disabled > span {
+                        background: #f7f8fb;
+                        color: #b5bacb;
+                        box-shadow: none;
+                        pointer-events: none;
+                    }
+            </style>
+
+            <p class="text-muted small">
+                Trang @Model.NewProducts.PageNumber
+                / @Model.NewProducts.PageCount
+            </p>
+
+            @Html.PagedListPager(
+                     Model.NewProducts,
+                     page => Url.Action("Index", "Home", new
+                     {
+                         page = page,
+                         searchTerm = Model.SearchTerm,
+                         category = ViewBag.CategoryHienTai
+                     }),
+                     new PagedListRenderOptions
+                     {
+                         DisplayLinkToFirstPage = PagedListDisplayMode.Always,
+                         DisplayLinkToLastPage = PagedListDisplayMode.Always,
+                         DisplayLinkToPreviousPage = PagedListDisplayMode.Always,
+                         DisplayLinkToNextPage = PagedListDisplayMode.Always,
+                         MaximumPageNumbersToDisplay = 5,
+                         LinkToFirstPageFormat = "«",
+                         LinkToPreviousPageFormat = "‹",
+                         LinkToNextPageFormat = "›",
+                         LinkToLastPageFormat = "»"
+                     }
+                 )
+
+        </div>
+    }
+}
+else if (dangLoc || dangTimKiem)
+{
+    <div class="bg-white rounded-4 shadow-sm text-center py-5 my-4">
+
+        <i class="fa-solid fa-magnifying-glass mb-3"
+           style="font-size:40px;color:#aab0c0;"></i>
+
+        <h5 class="fw-bold">
+            Không tìm thấy sản phẩm phù hợp
+        </h5>
+
+        <p class="text-muted">
+            Hãy thử danh mục hoặc từ khóa khác.
+        </p>
+
+        <a href="@Url.Action("Index", "Home")"
+           class="btn btn-primary rounded-pill px-4 mt-2">
+
+            Xem tất cả sản phẩm
+        </a>
+
+    </div>
+}

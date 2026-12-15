@@ -1,0 +1,53 @@
+﻿@model WebThoiTrang.Models.DonHang
+@{
+    ViewBag.Title = "Thanh toán QR Code";
+}
+
+<div class="container py-5 text-center">
+    <div class="card shadow-sm border-0 p-4 p-md-5 mx-auto rounded-4" style="max-width: 620px;">
+        <div class="mb-3">
+            <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary text-white" style="width: 72px; height: 72px; font-size: 32px;">
+                <i class="fa-solid fa-qrcode"></i>
+            </span>
+        </div>
+        <h2 class="fw-bold text-dark mb-1">Chuyển khoản VietQR</h2>
+        <p class="text-muted mb-3">Quét mã QR dưới đây bằng ứng dụng Ngân hàng để hoàn tất thanh toán</p>
+
+        <div class="border rounded-3 p-3 d-inline-block bg-white shadow-sm mb-3">
+            <img src="https://img.vietqr.io/image/MB-0877371111-compact2.png?amount=@((long)Model.TongTien)&addInfo=NOVEA%20DH@Model.MaDonHang&accountName=NOVEASTORE"
+                 alt="Mã VietQR" class="img-fluid" style="max-width: 280px;" />
+        </div>
+
+        <div class="bg-light rounded-3 p-3 text-start mb-4 small">
+            <div class="d-flex justify-content-between py-1 border-bottom">
+                <span class="text-secondary">Ngân hàng:</span>
+                <strong>MB Bank (Ngân hàng Quân Đội)</strong>
+            </div>
+            <div class="d-flex justify-content-between py-1 border-bottom">
+                <span class="text-secondary">Số tài khoản:</span>
+                <strong>0877371111</strong>
+            </div>
+            <div class="d-flex justify-content-between py-1 border-bottom">
+                <span class="text-secondary">Chủ tài khoản:</span>
+                <strong>NOVEASTORE</strong>
+            </div>
+            <div class="d-flex justify-content-between py-1 border-bottom">
+                <span class="text-secondary">Số tiền:</span>
+                <strong class="text-danger fs-6">@Model.TongTien.ToString("N0") đ</strong>
+            </div>
+            <div class="d-flex justify-content-between pt-1">
+                <span class="text-secondary">Nội dung chuyển khoản:</span>
+                <strong class="text-primary">NOVEA DH@Model.MaDonHang</strong>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-center gap-2">
+            <a href="@Url.Action("ThanhCong", "GioHang", new { maDonHang = Model.MaDonHang })" class="btn btn-dark px-4 py-2 rounded-3">
+                <i class="fa-solid fa-check me-1"></i> Tôi đã chuyển khoản
+            </a>
+            <a href="@Url.Action("Index", "Home")" class="btn btn-outline-secondary px-4 py-2 rounded-3">
+                Trang chủ
+            </a>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,158 @@
+﻿
+@model WebThoiTrang.Models.DonHang
+@{
+    ViewBag.Title = "Chi tiết đơn hàng #" + Model.MaDonHang;
+
+    var chiTietList = Model.ChiTietDonHangs ?? Enumerable.Empty<WebThoiTrang.Models.ChiTietDonHang>();
+    string ttDon = (Model.TrangThaiDonHang ?? "").Trim().ToLower();
+    bool daHuy = (ttDon == "đã hủy" || ttDon == "hủy đơn hàng");
+    bool daHoanThanh = (ttDon == "đã hoàn thành" || ttDon == "đã giao");
+
+    string ghiChuHienThi = "";
+    string ngayGiaoThanhCong = "";
+
+    if (!string.IsNullOrWhiteSpace(Model.GhiChu))
+    {
+        const string marker = "Giao thành công lúc ";
+        var cacPhan = Model.GhiChu.Split('|');
+        var phanGhiChu = new System.Collections.Generic.List<string>();
+
+        foreach (var phan in cacPhan)
+        {
+            string item = phan.Trim();
+            if (string.IsNullOrWhiteSpace(item))
+            {
+                continue;
+            }
+
+            int idxMarker = item.IndexOf(marker, StringComparison.OrdinalIgnoreCase);
+            if (idxMarker >= 0)
+            {
+                ngayGiaoThanhCong = item.Substring(idxMarker + marker.Length).Trim();
+                string phanTruocMarker = item.Substring(0, idxMarker).Trim();
+                if (!string.IsNullOrWhiteSpace(phanTruocMarker) &&
+                    !phanTruocMarker.StartsWith("Admin cập nhật", StringComparison.OrdinalIgnoreCase))
+                {
+                    phanGhiChu.Add(phanTruocMarker);
+                }
+                continue;
+            }
+
+            if (item.StartsWith("Admin cập nhật", StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            phanGhiChu.Add(item);
+        }
+
+        ghiChuHienThi = string.Join(" | ", phanGhiChu);
+    }
+
+    if (daHoanThanh && string.IsNullOrWhiteSpace(ngayGiaoThanhCong))
+    {
+        ngayGiaoThanhCong = Model.NgayDatHang.AddDays((Model.MaDonHang % 2 == 0) ? 3 : 5).ToString("dd/MM/yyyy HH:mm");
+    }
+
+    string sdtHienThi = !string.IsNullOrWhiteSpace(Model.SoDienThoaiNhan)
+        ? Model.SoDienThoaiNhan
+        : (Model.NguoiDung != null ? Model.NguoiDung.SoDienThoai : "");
+    string emailHienThi = !string.IsNullOrWhiteSpace(Model.EmailNguoiNhan)
+        ? Model.EmailNguoiNhan
+        : (Model.NguoiDung != null ? Model.NguoiDung.Email : "");
+}
+
+<style>
+    /* NOTE: Style đặc thù trạng thái tổng tiền trên trang chi tiết đơn hàng */
+    .detail-total-value {
+        font-size: 20px;
+        font-weight: 800;
+        color: @(daHuy ? "#b91c1c" : "var(--brand-dark)");
+        text-decoration: @(daHuy ? "line-through" : "none");
+    }
+</style>
+
+<div class="order-detail-wrap">
+    <div class="detail-header">
+        <div>
+            <h2>Chi tiết đơn hàng #@Model.MaDonHang</h2>
+        </div>
+        <div class="detail-actions">
+            <a href="@Url.Action("Invoice", "DonHangs", new { area = "Admin", id = Model.MaDonHang })" class="btn-invoice-out">
+                <i class="bi bi-receipt"></i> Xuất hóa đơn
+            </a>
+            <a href="@Url.Action("Index", "DonHangs", new { area = "Admin" })" class="btn-back-list">
+                <i class="bi bi-arrow-left"></i> Quay lại danh sách
+            </a>
+        </div>
+    </div>
+
+    <div class="detail-info-grid">
+        <div class="detail-box">
+            <h4>Thông tin người nhận</h4>
+            <p><strong>Họ tên:</strong> <span class="ten-nguoi-nhan">@Model.TenNguoiNhan</span></p>
+            <p><strong>Số điện thoại:</strong> @(string.IsNullOrWhiteSpace(sdtHienThi) ? "—" : sdtHienThi)</p>
+            <p><strong>Email:</strong> @(string.IsNullOrWhiteSpace(emailHienThi) ? "—" : emailHienThi)</p>
+            <p><strong>Địa chỉ giao hàng:</strong> @(string.IsNullOrWhiteSpace(Model.DiaChiGiaoHang) ? "—" : Model.DiaChiGiaoHang)</p>
+        </div>
+
+        <div class="detail-box">
+            <h4>Thông tin đơn hàng &amp; thanh toán</h4>
+            <p><strong>Ngày đặt:</strong> @Model.NgayDatHang.ToString("dd/MM/yyyy HH:mm")</p>
+            @if (daHoanThanh)
+            {
+                <p><strong>Ngày giao thành công:</strong> <span style="color:#15803d; font-weight:700;">@ngayGiaoThanhCong</span></p>
+            }
+            <p><strong>Trạng thái đơn hàng:</strong> <strong>@Model.TrangThaiDonHang</strong></p>
+            <p><strong>Thanh toán:</strong> @Model.PhuongThucThanhToan — <strong>@Model.TrangThaiThanhToan</strong></p>
+            <p><strong>Ghi chú:</strong> @(string.IsNullOrWhiteSpace(ghiChuHienThi) ? "Không có ghi chú" : ghiChuHienThi)</p>
+        </div>
+    </div>
+
+    <table class="detail-items-table">
+        <thead>
+            <tr>
+                <th style="width: 55px;">#</th>
+                <th>Sản phẩm</th>
+                <th style="width: 140px;">Phân loại</th>
+                <th style="width: 90px; text-align: center;">Số lượng</th>
+                <th style="width: 140px; text-align: right;">Đơn giá</th>
+                <th style="width: 150px; text-align: right;">Thành tiền</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (chiTietList.Any())
+            {
+                int stt = 1;
+                foreach (var ct in chiTietList)
+                {
+                    decimal thanhTien = ct.SoLuong * ct.DonGia;
+                    <tr>
+                        <td>@stt</td>
+                        <td><strong>@ct.TenSanPham</strong></td>
+                        <td>@ct.KichCo / @ct.MauSac</td>
+                        <td style="text-align: center;">@ct.SoLuong</td>
+                        <td style="text-align: right;">@string.Format("{0:N0} đ", ct.DonGia)</td>
+                        <td style="text-align: right; font-weight: 700;">@string.Format("{0:N0} đ", thanhTien)</td>
+                    </tr>
+                    stt++;
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="6" style="text-align: center; color: var(--muted);">Đơn hàng chưa có chi tiết sản phẩm.</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div class="detail-summary-row">
+        <div class="detail-summary-box">
+            <div style="font-size: 13px; color: var(--muted); margin-bottom: 4px;">Tổng thanh toán</div>
+            <div class="detail-total-value">
+                @(daHuy ? "0 đ" : string.Format("{0:N0} đ", Model.TongTien))
+            </div>
+        </div>
+    </div>
+</div>

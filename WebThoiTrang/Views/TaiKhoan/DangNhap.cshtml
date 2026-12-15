@@ -1,0 +1,85 @@
+﻿@model WebThoiTrang.Models.ViewModel.DangNhapVM
+@{
+    ViewBag.Title = "Đăng nhập";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-4 p-md-5 bg-white rounded-4">
+                    <h3 class="fw-bold text-center mb-1">Đăng nhập</h3>
+                    <p class="text-muted text-center small mb-4">Chào mừng bạn quay lại NOVEASTORE</p>
+
+                    @if (TempData["ThanhCong"] != null)
+                    {
+                        <div class="alert alert-success">@TempData["ThanhCong"]</div>
+                    }
+                    @if (TempData["Loi"] != null)
+                    {
+                        <div class="alert alert-danger">@TempData["Loi"]</div>
+                    }
+
+                    @using (Html.BeginForm("DangNhap", "TaiKhoan", FormMethod.Post))
+                    {
+                        @Html.AntiForgeryToken()
+                        @Html.HiddenFor(m => m.ReturnUrl)
+                        @Html.ValidationSummary(true, "", new { @class = "alert alert-danger py-2 small" })
+
+                        <div class="mb-3">
+                            @Html.LabelFor(m => m.TenDangNhap, new { @class = "form-label fw-medium" })
+                            @Html.TextBoxFor(m => m.TenDangNhap, new { @class = "form-control py-2", placeholder = "Nhập tên đăng nhập hoặc email", autofocus = "autofocus" })
+                            @Html.ValidationMessageFor(m => m.TenDangNhap, "", new { @class = "text-danger small" })
+                        </div>
+
+                        <div class="mb-3">
+                            @Html.LabelFor(m => m.MatKhau, new { @class = "form-label fw-medium" })
+                            @Html.PasswordFor(m => m.MatKhau, new { @class = "form-control py-2", placeholder = "Nhập mật khẩu" })
+                            @Html.ValidationMessageFor(m => m.MatKhau, "", new { @class = "text-danger small" })
+                        </div>
+
+                        <div class="form-check mb-4">
+                            @Html.CheckBoxFor(m => m.GhiNho, new { @class = "form-check-input" })
+                            @Html.LabelFor(m => m.GhiNho, new { @class = "form-check-label text-muted small" })
+                        </div>
+
+                        <button type="submit" class="btn w-100 py-2 fw-semibold text-white rounded-3" style="background-color: var(--brand);">
+                            Đăng nhập
+                        </button>
+                    }
+
+                    <div class="d-flex align-items-center my-3">
+                        <hr class="flex-grow-1 my-0 text-muted" />
+                        <span class="px-2 text-muted small" style="font-size: 0.78rem;">Hoặc đăng nhập bằng</span>
+                        <hr class="flex-grow-1 my-0 text-muted" />
+                    </div>
+
+                    <div class="d-flex justify-content-center gap-2 mb-3">
+                        <a href="@Url.Action("DangNhapGoogle", "TaiKhoan", new { returnUrl = Model != null ? Model.ReturnUrl : "" })"
+                           class="btn btn-outline-danger d-inline-flex align-items-center justify-content-center rounded-3 px-3 py-2 fw-medium"
+                           title="Đăng nhập Google"
+                           style="width: 140px;">
+                            <i class="fa-brands fa-google me-2"></i> Google
+                        </a>
+                        <a href="@Url.Action("DangNhapFacebook", "TaiKhoan", new { returnUrl = Model != null ? Model.ReturnUrl : "" })"
+                           class="btn btn-outline-primary d-inline-flex align-items-center justify-content-center rounded-3 px-3 py-2 fw-medium"
+                           title="Đăng nhập Facebook"
+                           style="width: 140px;">
+                            <i class="fa-brands fa-facebook-f me-2"></i> Facebook
+                        </a>
+                    </div>
+
+                    <hr class="my-3" />
+                    <p class="text-center text-muted small mb-0">
+                        Chưa có tài khoản?
+                        @Html.ActionLink("Đăng ký ngay", "DangKy", "TaiKhoan", null, new { @class = "fw-semibold text-decoration-none", style = "color: var(--brand);" })
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

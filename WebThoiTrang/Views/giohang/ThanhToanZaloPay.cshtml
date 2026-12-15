@@ -1,0 +1,178 @@
+﻿
+@model WebThoiTrang.Models.DonHang
+
+@{
+    ViewBag.Title = "Thanh toán ZaloPay";
+    string maGiaoDich = ViewBag.MaGiaoDich as string;
+}
+
+<style>
+    .zlp-page {
+        min-height: 75vh;
+        padding: 50px 15px;
+        background: #f5f7fc;
+    }
+
+    .zlp-card {
+        max-width: 520px;
+        margin: auto;
+        background: white;
+        padding: 35px;
+        border-radius: 22px;
+        box-shadow: 0 12px 40px rgba(0,0,0,.07);
+        text-align: center;
+    }
+
+    .zlp-logo {
+        display: inline-block;
+        padding: 12px 25px;
+        border-radius: 12px;
+        background: #0068ff;
+        color: white;
+        font-size: 24px;
+        font-weight: 800;
+    }
+
+    .zlp-qr {
+        display: inline-block;
+        margin: 25px auto;
+        padding: 15px;
+        border: 2px solid #e5eaf5;
+        border-radius: 18px;
+        background: white;
+    }
+
+        .zlp-qr img {
+            width: 260px;
+            max-width: 100%;
+            height: auto;
+        }
+
+    .zlp-amount {
+        color: #ee5387;
+        font-size: 30px;
+        font-weight: 800;
+    }
+
+    .zlp-info {
+        background: #f5f8ff;
+        padding: 15px;
+        border-radius: 12px;
+        text-align: left;
+        margin-bottom: 20px;
+    }
+
+    .zlp-btn {
+        background: #0068ff;
+        color: white;
+        border: none;
+        padding: 14px;
+        border-radius: 12px;
+        font-weight: 700;
+    }
+
+        .zlp-btn:hover {
+            background: #0052cc;
+            color: white;
+        }
+</style>
+
+<div class="zlp-page">
+    <div class="zlp-card">
+
+        <div class="zlp-logo">ZaloPay</div>
+
+        <h3 class="fw-bold mt-4">
+            Quét mã QR để thanh toán
+        </h3>
+
+        <p class="text-muted">
+            Thanh toán thử nghiệm ZaloPay Sandbox
+        </p>
+
+        @if (TempData["Loi"] != null)
+        {
+            <div class="alert alert-warning">
+                @TempData["Loi"]
+            </div>
+        }
+
+        @if (TempData["ThongBao"] != null)
+        {
+            <div class="alert alert-success">
+                @TempData["ThongBao"]
+            </div>
+        }
+
+        <div class="zlp-qr">
+            <img src="@Url.Action("AnhQRZaloPay", "GioHang", new { maDonHang = Model.MaDonHang })"
+                 alt="Mã QR thanh toán ZaloPay"
+                 class="img-fluid" />
+        </div>
+
+        <p class="text-muted mb-1">
+            Tổng số tiền thanh toán
+        </p>
+
+        <div class="zlp-amount mb-3">
+            @Model.TongTien.ToString("N0") đ
+        </div>
+
+        <div class="zlp-info">
+            <div class="d-flex justify-content-between mb-2">
+                <span>Mã đơn hàng:</span>
+                <strong>#@Model.MaDonHang</strong>
+            </div>
+
+            <div class="mb-2">
+                <span class="text-muted">Mã giao dịch:</span>
+                <div class="small fw-semibold text-break">
+                    @maGiaoDich
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between">
+                <span>Trạng thái:</span>
+                <strong class="text-warning">
+                    @Model.TrangThaiThanhToan
+                </strong>
+            </div>
+        </div>
+
+        <div class="alert alert-info text-start small">
+            <strong>Hướng dẫn:</strong>
+            <ol class="mb-0 mt-2">
+                <li>Mở ứng dụng ZaloPay Sandbox.</li>
+                <li>Chọn chức năng quét mã QR.</li>
+                <li>Quét mã QR trên màn hình.</li>
+                <li>Xác nhận thanh toán thử nghiệm.</li>
+                <li>Quay lại đây để kiểm tra kết quả.</li>
+            </ol>
+        </div>
+
+        @using (Html.BeginForm("KiemTraZaloPay", "GioHang", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+
+            <input type="hidden"
+                   name="maDonHang"
+                   value="@Model.MaDonHang" />
+
+            <button type="submit" class="btn zlp-btn w-100">
+                <i class="fa-solid fa-circle-check me-2"></i>
+                KIỂM TRA THANH TOÁN
+            </button>
+        }
+
+        <p class="small text-muted mt-3">
+            Mã QR thử nghiệm có thời hạn khoảng 15 phút.
+            Không sử dụng để chuyển tiền thật.
+        </p>
+
+        <a href="@Url.Action("ChiTietDonHang", "GioHang", new { id = Model.MaDonHang })"
+           class="btn btn-outline-secondary w-100 mt-2 rounded-3">
+            Xem chi tiết đơn hàng
+        </a>
+
+    </div>
+</div>

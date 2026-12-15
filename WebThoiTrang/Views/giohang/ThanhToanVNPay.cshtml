@@ -1,0 +1,91 @@
+﻿@model WebThoiTrang.Models.DonHang
+@{
+    ViewBag.Title = "Thanh toán VNPay";
+    bool daCauHinh = ViewBag.VNPayDaCauHinh == true;
+}
+
+<div class="container py-5 text-center">
+    <div class="card shadow-sm border-0 p-4 p-md-5 mx-auto rounded-4" style="max-width: 620px;">
+        <div class="mb-3">
+            <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-danger text-white" style="width: 72px; height: 72px; font-size: 32px;">
+                <i class="fa-solid fa-credit-card"></i>
+            </span>
+        </div>
+        <h2 class="fw-bold text-dark mb-1">Cổng thanh toán VNPay</h2>
+        <p class="text-muted mb-3">Đơn hàng <strong>#@Model.MaDonHang</strong> &mdash; Tổng tiền: <strong class="text-danger">@Model.TongTien.ToString("N0") đ</strong></p>
+
+        @if (TempData["Loi"] != null)
+        {
+            <div class="alert alert-danger py-2 px-3 small text-start mb-3">@TempData["Loi"]</div>
+        }
+        @if (TempData["ThanhCong"] != null)
+        {
+            <div class="alert alert-success py-2 px-3 small text-start mb-3">@TempData["ThanhCong"]</div>
+        }
+
+        @if (daCauHinh)
+        {
+            <div class="alert alert-info py-3 px-3 text-start small mb-4 rounded-3">
+                <div class="fw-bold mb-1"><i class="fa-solid fa-shield-halved me-1"></i> Cổng thanh toán VNPay đã sẵn sàng:</div>
+                <div>Bấm nút bên dưới để chuyển sang trang thanh toán an toàn của VNPay. Sau khi hoàn tất giao dịch, hệ thống sẽ tự động xác nhận và cập nhật trạng thái đơn hàng của bạn.</div>
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-info py-3 px-3 text-start small mb-4 rounded-3">
+                <div class="fw-bold mb-1"><i class="fa-solid fa-circle-info me-1"></i> Xác nhận thanh toán VNPay:</div>
+                <div>Vui lòng bấm nút bên dưới để hoàn tất thanh toán cho đơn hàng <strong>#@Model.MaDonHang</strong>.</div>
+            </div>
+        }
+
+        <div class="bg-light rounded-3 p-3 text-start mb-4">
+            <div class="d-flex justify-content-between py-1 border-bottom">
+                <span class="text-secondary small">Người nhận:</span>
+                <span class="fw-medium">@Model.TenNguoiNhan</span>
+            </div>
+            <div class="d-flex justify-content-between py-1 border-bottom">
+                <span class="text-secondary small">Trạng thái thanh toán:</span>
+                @if (Model.TrangThaiThanhToan == "Đã thanh toán")
+                {
+                    <span class="badge bg-success">@Model.TrangThaiThanhToan</span>
+                }
+                else
+                {
+                    <span class="badge bg-warning text-dark">@Model.TrangThaiThanhToan</span>
+                }
+            </div>
+            <div class="d-flex justify-content-between pt-2">
+                <span class="fw-bold">Tổng thanh toán:</span>
+                <strong class="text-danger fs-5">@Model.TongTien.ToString("N0") đ</strong>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-center flex-wrap gap-2">
+            @if (daCauHinh)
+            {
+                using (Html.BeginForm("ChuyenHuongVNPay", "GioHang", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.Hidden("maDonHang", Model.MaDonHang)
+                    <button type="submit" class="btn btn-primary px-4 py-2 rounded-3">
+                        <i class="fa-solid fa-arrow-up-right-from-square me-1"></i> Thanh toán ngay qua VNPay
+                    </button>
+                }
+            }
+            else
+            {
+                using (Html.BeginForm("XacNhanVNPayMoPhong", "GioHang", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.Hidden("maDonHang", Model.MaDonHang)
+                    <button type="submit" class="btn btn-primary px-4 py-2 rounded-3">
+                        <i class="fa-solid fa-circle-check me-1"></i> Xác nhận thanh toán
+                    </button>
+                }
+            }
+            <a href="@Url.Action("ChiTietDon", "HoSo", new { id = Model.MaDonHang })" class="btn btn-outline-secondary px-4 py-2 rounded-3">
+                Xem đơn hàng
+            </a>
+        </div>
+    </div>
+</div>

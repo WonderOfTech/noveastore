@@ -1,0 +1,695 @@
+﻿
+@using System
+@model WebThoiTrang.Models.ViewModel.HomeProductVM
+
+@{
+    ViewBag.Title = "Trang chủ";
+
+    string danhMuc = ViewBag.CategoryHienTai == null
+        ? ""
+        : Convert.ToString(ViewBag.CategoryHienTai);
+
+    string tuKhoa = Model == null
+        ? ""
+        : (Model.SearchTerm ?? "");
+
+    bool dangLoc = !String.IsNullOrWhiteSpace(danhMuc);
+    bool dangTimKiem = !String.IsNullOrWhiteSpace(tuKhoa);
+    bool hienTrangChu = !dangLoc && !dangTimKiem;
+}
+
+<style>
+    .nv-home {
+        --nv-blue: #5369db;
+        --nv-pink: #f16d9c;
+        --nv-ink: #24304c;
+        color: var(--nv-ink);
+        min-height: 100vh;
+        background: radial-gradient( ellipse 55% 25% at 90% 18%, rgba(255, 193, 213, .42), transparent 90% ), radial-gradient( ellipse 55% 28% at 5% 45%, rgba(204, 194, 255, .40), transparent 90% ), radial-gradient( ellipse 55% 25% at 85% 85%, rgba(255, 223, 191, .45), transparent 90% ), linear-gradient( 150deg, #fffaf7 0%, #f7f3ff 45%, #fff5ee 100% );
+    }
+
+        /* BANNER */
+        .nv-home .nv-hero {
+            overflow: hidden;
+            border-radius: 0 0 22px 22px;
+        }
+
+            .nv-home .nv-hero .carousel-item {
+                height: 480px;
+                position: relative;
+            }
+
+        .nv-home .nv-slide {
+            position: absolute;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+        }
+
+            .nv-home .nv-slide::after {
+                content: "";
+                position: absolute;
+                inset: 0;
+                background: linear-gradient( 90deg, rgba(17, 28, 59, .75), rgba(17, 28, 59, .20) );
+            }
+
+        .nv-home .nv-slide-content {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            height: 100%;
+            color: white;
+        }
+
+        /* Lớp chữ nằm đè lên 2 mũi tên của carousel -> cho click xuyên qua lớp chữ,
+           chỉ giữ click cho nút/link bên trong. Nhờ vậy mũi tên và chấm chuyển slide bấm được. */
+        .nv-home .nv-slide-content {
+            pointer-events: none;
+        }
+
+            .nv-home .nv-slide-content a,
+            .nv-home .nv-slide-content button {
+                pointer-events: auto;
+            }
+
+        .nv-home .nv-hero .carousel-control-prev,
+        .nv-home .nv-hero .carousel-control-next,
+        .nv-home .nv-hero .carousel-indicators {
+            z-index: 3;
+        }
+
+        .nv-home .nv-hero .carousel-control-prev,
+        .nv-home .nv-hero .carousel-control-next {
+            width: 8%;
+        }
+
+        /* Bấm "Khám phá ngay"/"Xem bộ sưu tập" cuộn tới mục: chừa chỗ cho thanh menu dính trên cùng */
+        .nv-home [id] {
+            scroll-margin-top: 100px;
+        }
+
+        .nv-home .nv-eyebrow {
+            font-size: 12px;
+            letter-spacing: 2px;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 14px;
+            display: block;
+        }
+
+        .nv-home .nv-hero-title {
+            font-size: clamp(36px, 4.5vw, 62px);
+            font-weight: 800;
+            line-height: 1.12;
+            letter-spacing: -1px;
+            max-width: 630px;
+        }
+
+        .nv-home .nv-hero-desc {
+            font-size: 17px;
+            line-height: 1.7;
+            max-width: 490px;
+            margin-top: 20px;
+            margin-bottom: 25px;
+        }
+
+        .nv-home .nv-hero-btn {
+            display: inline-block;
+            padding: 13px 27px;
+            border-radius: 30px;
+            background: white;
+            color: #17243e;
+            text-decoration: none;
+            font-weight: 700;
+            transition: .2s;
+        }
+
+            .nv-home .nv-hero-btn:hover {
+                background: var(--nv-pink);
+                color: white;
+            }
+
+        /* TIÊU ĐỀ */
+        .nv-home .nv-heading {
+            text-align: center;
+            margin-top: 48px;
+            margin-bottom: 25px;
+        }
+
+            .nv-home .nv-heading h2 {
+                font-size: 28px;
+                font-weight: 800;
+                margin-bottom: 8px;
+                color: #263454;
+            }
+
+            .nv-home .nv-heading p {
+                color: #74768b;
+                margin: 0;
+                font-size: 15px;
+            }
+
+        /* DANH MỤC */
+        .nv-home .nv-category {
+            position: relative;
+            display: block;
+            height: 205px;
+            overflow: hidden;
+            border-radius: 18px;
+            background: #fff;
+            text-decoration: none;
+            box-shadow: 0 8px 20px rgba(63, 55, 95, .10);
+            transition: transform .3s, box-shadow .3s;
+        }
+
+            .nv-home .nv-category:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 15px 30px rgba(63, 55, 95, .18);
+            }
+
+            .nv-home .nv-category img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                transition: transform .3s;
+            }
+
+            .nv-home .nv-category:hover img {
+                transform: scale(1.05);
+            }
+
+            .nv-home .nv-category::after {
+                content: "";
+                position: absolute;
+                inset: 45% 0 0;
+                background: linear-gradient( transparent, rgba(0, 0, 0, .65) );
+            }
+
+        .nv-home .nv-category-name {
+            position: absolute;
+            bottom: 15px;
+            left: 18px;
+            z-index: 2;
+            color: white;
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        /* THANH TÌM KIẾM */
+        .nv-home .nv-filter-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 22px;
+            background: rgba(255, 255, 255, .94);
+            border: 1px solid rgba(255, 255, 255, .9);
+            padding: 22px 26px;
+            border-radius: 18px;
+            margin-top: 38px;
+            margin-bottom: 18px;
+            box-shadow: 0 8px 30px rgba(73, 58, 108, .07);
+        }
+
+        .nv-home .nv-filter-info {
+            min-width: 180px;
+        }
+
+        .nv-home .nv-filter-label {
+            color: #c17a9b;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .nv-home .nv-filter-title {
+            font-size: 23px;
+            font-weight: 800;
+            margin: 0;
+            line-height: 1.3;
+            color: #263454;
+        }
+
+        .nv-home .nv-search {
+            width: 100%;
+            max-width: 430px;
+            display: flex;
+            align-items: center;
+            border: 1px solid #e3ddec;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #fbf9ff;
+        }
+
+            .nv-home .nv-search input {
+                flex: 1;
+                width: 100%;
+                min-width: 0;
+                padding: 12px 15px;
+                border: 0;
+                outline: none;
+                background: transparent;
+                font-size: 14px;
+            }
+
+            .nv-home .nv-search button {
+                align-self: stretch;
+                background: #5369db;
+                color: white;
+                border: 0;
+                padding: 0 19px;
+                font-size: 15px;
+            }
+
+                .nv-home .nv-search button:hover {
+                    background: #354fc4;
+                }
+
+        /* LÀM NỔI BẬT CARD SẢN PHẨM */
+        .nv-home #featured .card,
+        .nv-home #new-arrivals .card {
+            background: #ffffff;
+            border: 1px solid rgba(235, 224, 235, .95) !important;
+            border-radius: 16px !important;
+            overflow: hidden;
+            box-shadow: 0 9px 22px rgba(68, 50, 91, .10) !important;
+            transition: transform .25s ease, box-shadow .25s ease;
+        }
+
+            .nv-home #featured .card:hover,
+            .nv-home #new-arrivals .card:hover {
+                transform: translateY(-6px);
+                box-shadow: 0 18px 35px rgba(68, 50, 91, .17) !important;
+            }
+
+        .nv-home #featured .card-body,
+        .nv-home #new-arrivals .card-body {
+            background: #ffffff;
+        }
+
+        .nv-home #featured h3,
+        .nv-home #new-arrivals h3 {
+            color: #263454;
+            font-weight: 800;
+        }
+
+        /* BANNER GIỚI THIỆU */
+        .nv-home .nv-promo {
+            margin-top: 44px;
+            margin-bottom: 20px;
+            padding: 32px;
+            background: linear-gradient( 110deg, #fae5ec, #f1e8ff, #fff1e6 );
+            border: 1px solid #f8dce7;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            box-shadow: 0 8px 24px rgba(172, 100, 144, .07);
+        }
+
+            .nv-home .nv-promo h3 {
+                font-size: 25px;
+                font-weight: 800;
+                margin-bottom: 8px;
+                color: #493754;
+            }
+
+            .nv-home .nv-promo p {
+                color: #77697e;
+                margin: 0;
+                font-size: 14px;
+            }
+
+            .nv-home .nv-promo a {
+                background: #5369db;
+                color: white;
+                padding: 12px 22px;
+                text-decoration: none;
+                border-radius: 30px;
+                white-space: nowrap;
+                font-weight: 600;
+                font-size: 14px;
+            }
+
+                .nv-home .nv-promo a:hover {
+                    background: #354fc4;
+                }
+
+    @@media (max-width: 767px) {
+        .nv-home .nv-hero .carousel-item {
+            height: 390px;
+        }
+
+        .nv-home .nv-hero-title {
+            font-size: 34px;
+        }
+
+        .nv-home .nv-hero-desc {
+            font-size: 15px;
+        }
+
+        .nv-home .nv-heading h2 {
+            font-size: 24px;
+        }
+
+        .nv-home .nv-category {
+            height: 165px;
+        }
+
+        .nv-home .nv-category-name {
+            font-size: 16px;
+        }
+
+        .nv-home .nv-filter-bar {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 15px;
+            padding: 18px;
+            margin-top: 22px;
+        }
+
+        .nv-home .nv-filter-title {
+            font-size: 20px;
+        }
+
+        .nv-home .nv-search {
+            max-width: 100%;
+        }
+
+        .nv-home .nv-promo {
+            flex-direction: column;
+            align-items: flex-start;
+            padding: 24px;
+        }
+    }
+</style>
+
+<div class="nv-home">
+
+    @if (hienTrangChu)
+    {
+        <!-- BANNER 3 ẢNH -->
+        <div id="noveaHero"
+             class="carousel slide nv-hero"
+             data-bs-ride="carousel"
+             data-bs-interval="5000">
+
+            <div class="carousel-indicators">
+                <button type="button"
+                        data-bs-target="#noveaHero"
+                        data-bs-slide-to="0"
+                        class="active"
+                        aria-current="true"
+                        aria-label="Banner 1"></button>
+
+                <button type="button"
+                        data-bs-target="#noveaHero"
+                        data-bs-slide-to="1"
+                        aria-label="Banner 2"></button>
+
+                <button type="button"
+                        data-bs-target="#noveaHero"
+                        data-bs-slide-to="2"
+                        aria-label="Banner 3"></button>
+            </div>
+
+            <div class="carousel-inner">
+
+                <!-- SLIDE 1 -->
+                <div class="carousel-item active">
+                    <div class="nv-slide"
+                         style="background-image:url('https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&amp;fit=crop&amp;w=1800&amp;q=85');">
+                    </div>
+
+                    <div class="container nv-slide-content">
+                        <div>
+                            <span class="nv-eyebrow">
+                                NOVEASTORE · NEW SEASON
+                            </span>
+
+                            <h1 class="nv-hero-title">
+                                Phong cách của bạn,<br />
+                                dấu ấn riêng bạn.
+                            </h1>
+
+                            <p class="nv-hero-desc">
+                                Khám phá thời trang nữ hiện đại,
+                                thanh lịch và đầy cảm hứng cho mỗi ngày.
+                            </p>
+
+                            <a href="#featured"
+                               class="nv-hero-btn">
+                                Khám phá ngay
+                                <i class="fa-solid fa-arrow-right ms-2"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SLIDE 2 -->
+                <div class="carousel-item">
+                    <div class="nv-slide"
+                         style="background-image:url('https://images.unsplash.com/photo-1485968579580-b6d095142e6e?auto=format&amp;fit=crop&amp;w=1800&amp;q=85');">
+                    </div>
+
+                    <div class="container nv-slide-content">
+                        <div>
+                            <span class="nv-eyebrow">
+                                EVERYDAY ESSENTIALS
+                            </span>
+
+                            <h2 class="nv-hero-title">
+                                Đẹp theo cách<br />
+                                bạn lựa chọn.
+                            </h2>
+
+                            <p class="nv-hero-desc">
+                                Những thiết kế dễ phối, thoải mái
+                                và phù hợp với nhịp sống năng động.
+                            </p>
+
+                            <a href="#collections"
+                               class="nv-hero-btn">
+                                Xem bộ sưu tập
+                                <i class="fa-solid fa-arrow-right ms-2"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SLIDE 3 -->
+                <div class="carousel-item">
+                    <div class="nv-slide"
+                         style="background-image:url('https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&amp;fit=crop&amp;w=1800&amp;q=85');">
+                    </div>
+
+                    <div class="container nv-slide-content">
+                        <div>
+                            <span class="nv-eyebrow">
+                                FRESH LOOKS
+                            </span>
+
+                            <h2 class="nv-hero-title">
+                                Làm mới tủ đồ,<br />
+                                làm mới chính mình.
+                            </h2>
+
+                            <p class="nv-hero-desc">
+                                Từ áo kiểu đến váy nữ tính,
+                                tìm món đồ bạn yêu thích tại NOVEASTORE.
+                            </p>
+
+                            <a href="#featured"
+                               class="nv-hero-btn">
+                                Mua sắm ngay
+                                <i class="fa-solid fa-arrow-right ms-2"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <button class="carousel-control-prev"
+                    type="button"
+                    data-bs-target="#noveaHero"
+                    data-bs-slide="prev"
+                    aria-label="Banner trước">
+                <span class="carousel-control-prev-icon"></span>
+            </button>
+
+            <button class="carousel-control-next"
+                    type="button"
+                    data-bs-target="#noveaHero"
+                    data-bs-slide="next"
+                    aria-label="Banner sau">
+                <span class="carousel-control-next-icon"></span>
+            </button>
+        </div>
+    }
+
+    <div class="container pb-5">
+
+        @if (hienTrangChu)
+        {
+            <!-- DANH MỤC SẢN PHẨM -->
+            <section id="collections">
+
+                <div class="nv-heading">
+                    <h2>Khám phá danh mục</h2>
+                    <p>Chọn phong cách phù hợp với bạn</p>
+                </div>
+
+                <div class="row g-3">
+
+                    <div class="col-6 col-lg-3">
+                        <a class="nv-category"
+                           href="@Url.Action("Index", "Home", new { category = "Áo" })">
+
+                            <img src="@Url.Content("~/Content/images/sanpham/sp1.jpg")"
+                                 alt="Áo kiểu" />
+
+                            <span class="nv-category-name">
+                                Áo kiểu
+                                <i class="fa-solid fa-arrow-right ms-1"></i>
+                            </span>
+                        </a>
+                    </div>
+
+                    <div class="col-6 col-lg-3">
+                        <a class="nv-category"
+                           href="@Url.Action("Index", "Home", new { category = "Quần" })">
+
+                            <img src="@Url.Content("~/Content/images/sanpham/sp6.jpg")"
+                                 alt="Quần" />
+
+                            <span class="nv-category-name">
+                                Quần
+                                <i class="fa-solid fa-arrow-right ms-1"></i>
+                            </span>
+                        </a>
+                    </div>
+
+                    <div class="col-6 col-lg-3">
+                        <a class="nv-category"
+                           href="@Url.Action("Index", "Home", new { category = "Váy" })">
+
+                            <img src="@Url.Content("~/Content/images/sanpham/sp34.jpg")"
+                                 alt="Váy" />
+
+                            <span class="nv-category-name">
+                                Váy
+                                <i class="fa-solid fa-arrow-right ms-1"></i>
+                            </span>
+                        </a>
+                    </div>
+
+                    <div class="col-6 col-lg-3">
+                        <a class="nv-category"
+                           href="@Url.Action("Index", "Home", new { category = "Áo Khoác" })">
+
+                            <img src="@Url.Content("~/Content/images/sanpham/sp7.jpg")"
+                                 alt="Áo khoác" />
+
+                            <span class="nv-category-name">
+                                Áo khoác
+                                <i class="fa-solid fa-arrow-right ms-1"></i>
+                            </span>
+                        </a>
+                    </div>
+
+                </div>
+            </section>
+        }
+
+        <!-- THANH LỌC VÀ TÌM KIẾM -->
+        <section id="featured">
+
+            <div class="nv-filter-bar">
+
+                <div class="nv-filter-info">
+
+                    <div class="nv-filter-label">
+                        NOVEASTORE / SẢN PHẨM
+                    </div>
+
+                    <h2 class="nv-filter-title">
+                        @if (dangLoc)
+                        {
+                            <text>Danh mục: @danhMuc</text>
+                        }
+                        else if (dangTimKiem)
+                        {
+                            <text>Kết quả tìm kiếm</text>
+                        }
+                        else
+                        {
+                            <text>Khám phá sản phẩm</text>
+                        }
+                    </h2>
+
+                </div>
+
+                @using (Html.BeginForm(
+                    "Index",
+                    "Home",
+                    FormMethod.Get,
+                    new { @class = "nv-search", role = "search" }))
+                {
+                    if (dangLoc)
+                    {
+                        <input type="hidden"
+                               name="category"
+                               value="@danhMuc" />
+                    }
+
+                    <input type="search"
+                           name="searchTerm"
+                           value="@tuKhoa"
+                           placeholder="Tìm kiếm sản phẩm..."
+                           aria-label="Tìm kiếm sản phẩm" />
+
+                    <button type="submit"
+                            aria-label="Tìm kiếm">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </button>
+                }
+
+            </div>
+
+            <!-- SẢN PHẨM NỔI BẬT -->
+            @Html.Partial("_PVFeatureProduct", Model)
+
+        </section>
+
+        @if (hienTrangChu)
+        {
+            <!-- BANNER GIỚI THIỆU -->
+            <section class="nv-promo">
+
+                <div>
+                    <h3>Mỗi ngày một phong cách mới</h3>
+                    <p>
+                        Thêm cảm hứng cho tủ đồ của bạn
+                        cùng những thiết kế thời trang hiện đại.
+                    </p>
+                </div>
+
+                <a href="#new-arrivals">
+                    Xem sản phẩm mới
+                    <i class="fa-solid fa-arrow-right ms-2"></i>
+                </a>
+
+            </section>
+        }
+
+        <!-- SẢN PHẨM MỚI -->
+        <section id="new-arrivals">
+            @Html.Partial("_PVNewProduct", Model)
+        </section>
+
+    </div>
+</div>

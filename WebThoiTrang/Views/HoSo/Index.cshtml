@@ -1,0 +1,78 @@
+﻿@model WebThoiTrang.Models.ViewModel.HoSoVM
+@{
+    ViewBag.Title = "Thông tin tài khoản";
+    ViewBag.MucHoSo = "HoSo";
+}
+
+<div class="container py-4">
+    <div class="row g-4">
+        <div class="col-lg-3">
+            @Html.Partial("_MenuHoSo")
+        </div>
+        <div class="col-lg-9">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h4 class="mb-1">Thông tin tài khoản</h4>
+                    <p class="text-secondary mb-4">Thông tin này được dùng để điền sẵn khi bạn đặt hàng.</p>
+
+                    @if (TempData["ThanhCong"] != null)
+                    {
+                        <div class="alert alert-success">@TempData["ThanhCong"]</div>
+                    }
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-sm-4">
+                            <div class="border rounded p-3 h-100">
+                                <div class="small text-secondary">Tên đăng nhập</div>
+                                <div class="fw-semibold">@Model.TenDangNhap</div>
+                            </div>
+                        </div>
+                        <div class="col-sm-4">
+                            <div class="border rounded p-3 h-100">
+                                <div class="small text-secondary">Thành viên từ</div>
+                                <div class="fw-semibold">@Model.NgayTao.ToString("dd/MM/yyyy")</div>
+                            </div>
+                        </div>
+                        <div class="col-sm-4">
+                            <div class="border rounded p-3 h-100">
+                                <div class="small text-secondary">Số đơn đã đặt</div>
+                                <div class="fw-semibold">@Model.SoDonHang</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    @using (Html.BeginForm("Index", "HoSo", FormMethod.Post))
+                    {
+                        @Html.AntiForgeryToken()
+                        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                @Html.LabelFor(m => m.HoVaTen, new { @class = "form-label" })
+                                @Html.TextBoxFor(m => m.HoVaTen, new { @class = "form-control" })
+                                @Html.ValidationMessageFor(m => m.HoVaTen, "", new { @class = "text-danger small" })
+                            </div>
+                            <div class="col-md-6">
+                                @Html.LabelFor(m => m.Email, new { @class = "form-label" })
+                                @Html.TextBoxFor(m => m.Email, new { @class = "form-control", type = "email" })
+                                @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger small" })
+                            </div>
+                            <div class="col-md-6">
+                                @Html.LabelFor(m => m.SoDienThoai, new { @class = "form-label" })
+                                @Html.TextBoxFor(m => m.SoDienThoai, new { @class = "form-control" })
+                                @Html.ValidationMessageFor(m => m.SoDienThoai, "", new { @class = "text-danger small" })
+                            </div>
+                            <div class="col-12">
+                                @Html.LabelFor(m => m.DiaChi, new { @class = "form-label" })
+                                @Html.TextAreaFor(m => m.DiaChi, 2, 0, new { @class = "form-control" })
+                                @Html.ValidationMessageFor(m => m.DiaChi, "", new { @class = "text-danger small" })
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary mt-4">Lưu thay đổi</button>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

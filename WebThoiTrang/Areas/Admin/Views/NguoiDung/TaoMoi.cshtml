@@ -1,0 +1,83 @@
+﻿@model WebThoiTrang.Areas.Admin.Models.TaoNguoiDungVM
+@using WebThoiTrang.Helpers
+@{ ViewBag.Title = "Tạo tài khoản"; }
+
+<h2>Tạo tài khoản</h2>
+
+@using (Html.BeginForm("TaoMoi", "NguoiDung", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+    <div class="row mb-3">
+        @Html.LabelFor(m => m.TenDangNhap, new { @class = "col-form-label col-md-2" })
+        <div class="col-md-6">
+            @Html.TextBoxFor(m => m.TenDangNhap, new { @class = "form-control" })
+            @Html.ValidationMessageFor(m => m.TenDangNhap, "", new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="row mb-3">
+        @Html.LabelFor(m => m.HoVaTen, new { @class = "col-form-label col-md-2" })
+        <div class="col-md-6">
+            @Html.TextBoxFor(m => m.HoVaTen, new { @class = "form-control" })
+            @Html.ValidationMessageFor(m => m.HoVaTen, "", new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="row mb-3">
+        @Html.LabelFor(m => m.Email, new { @class = "col-form-label col-md-2" })
+        <div class="col-md-6">
+            @Html.TextBoxFor(m => m.Email, new { @class = "form-control", type = "email" })
+            @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="row mb-3">
+        @Html.LabelFor(m => m.SoDienThoai, new { @class = "col-form-label col-md-2" })
+        <div class="col-md-6">
+            @Html.TextBoxFor(m => m.SoDienThoai, new { @class = "form-control" })
+            @Html.ValidationMessageFor(m => m.SoDienThoai, "", new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="row mb-3">
+        @Html.LabelFor(m => m.DiaChi, new { @class = "col-form-label col-md-2" })
+        <div class="col-md-6">
+            @Html.TextBoxFor(m => m.DiaChi, new { @class = "form-control" })
+            @Html.ValidationMessageFor(m => m.DiaChi, "", new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="row mb-3">
+        @Html.LabelFor(m => m.VaiTro, new { @class = "col-form-label col-md-2" })
+        <div class="col-md-6">
+            @Html.DropDownListFor(m => m.VaiTro, new SelectList(new[]
+                {
+                    new { Value = AuthHelper.VaiTroAdmin, Text = "Admin" },
+                    new { Value = AuthHelper.VaiTroKhachHang, Text = "Khách hàng" }
+                }, "Value", "Text", Model.VaiTro), new { @class = "form-select" })
+            @Html.ValidationMessageFor(m => m.VaiTro, "", new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="row mb-3">
+        @Html.LabelFor(m => m.MatKhau, new { @class = "col-form-label col-md-2" })
+        <div class="col-md-6">
+            @Html.PasswordFor(m => m.MatKhau, new { @class = "form-control" })
+            @Html.ValidationMessageFor(m => m.MatKhau, "", new { @class = "text-danger" })
+        </div>
+    </div>
+    <div class="row mb-3">
+        @Html.LabelFor(m => m.XacNhanMatKhau, new { @class = "col-form-label col-md-2" })
+        <div class="col-md-6">
+            @Html.PasswordFor(m => m.XacNhanMatKhau, new { @class = "form-control" })
+            @Html.ValidationMessageFor(m => m.XacNhanMatKhau, "", new { @class = "text-danger" })
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-md-6 offset-md-2">
+            <button type="submit" class="btn btn-primary">Tạo tài khoản</button>
+            @Html.ActionLink("Quay lại", "Index", null, new { @class = "btn btn-secondary" })
+        </div>
+    </div>
+}
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}

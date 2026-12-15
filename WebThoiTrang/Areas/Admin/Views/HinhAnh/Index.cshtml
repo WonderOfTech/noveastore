@@ -1,0 +1,109 @@
+﻿@model WebThoiTrang.Areas.Admin.Models.HinhAnhListVM
+@{ ViewBag.Title = "Ảnh sản phẩm"; }
+
+<h2>Ảnh sản phẩm: @Model.TenSanPham</h2>
+
+@if (TempData["ThanhCong"] != null)
+{
+    <div class="alert alert-success">@TempData["ThanhCong"]</div>
+}
+@if (TempData["Loi"] != null)
+{
+    <div class="alert alert-danger">@TempData["Loi"]</div>
+}
+
+<p>@Html.ActionLink("Quay lại sản phẩm", "Index", "SanPham", null, new { @class = "btn btn-secondary" })</p>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h5 class="card-title">Tải ảnh lên</h5>
+        @using (Html.BeginForm("Upload", "HinhAnh", FormMethod.Post, new { enctype = "multipart/form-data" }))
+        {
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="maSanPham" value="@Model.MaSanPham" />
+            <div class="row g-2 align-items-end">
+                <div class="col-md-5">
+                    <label class="form-label">Chọn ảnh</label>
+                    <input type="file" name="files" class="form-control" accept=".jpg,.jpeg,.png" multiple data-max-mb="2" data-max-total-mb="3.5" />
+                    <div class="form-text">JPG hoặc PNG, mỗi ảnh tối đa 2 MB, tối đa 5 ảnh, tổng mỗi lần tải không quá 3,5 MB.</div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Màu sắc của ảnh</label>
+                    @Html.DropDownList("mauSac", Model.MauSacs, "-- Dùng chung cho mọi màu --", new { @class = "form-select" })
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-primary">Tải lên</button>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@if (Model.Items.Count == 0)
+{
+    <p class="text-secondary">Sản phẩm chưa có ảnh nào trong bộ ảnh.</p>
+}
+else
+{
+    <div class="row row-cols-2 row-cols-md-4 g-3">
+        @foreach (var a in Model.Items)
+        {
+            var laDaiDien = (a.DuongDanAnh == Model.AnhDaiDien);
+            <div class="col">
+                <div class="card h-100">
+                    <img src="@Url.Content("~" + a.DuongDanAnh)" class="card-img-top" style="height:200px;object-fit:cover" alt="Ảnh sản phẩm" />
+                    <div class="card-body p-2">
+                        <div class="mb-2">
+                            <span class="badge bg-secondary">@(a.MauSac ?? "Mọi màu")</span>
+                            <span class="badge bg-light text-dark border">Thứ tự @a.ThuTu</span>
+                            @if (laDaiDien)
+                            {
+                                <span class="badge bg-success">Ảnh đại diện</span>
+                            }
+                        </div>
+                        @using (Html.BeginForm("DatDaiDien", "HinhAnh", new { id = a.MaHinhAnh }, FormMethod.Post, new { @class = "d-inline" }))
+                        {
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-sm btn-outline-success" disabled="@(laDaiDien ? "disabled" : null)">Đặt làm đại diện</button>
+                        }
+                        @using (Html.BeginForm("Xoa", "HinhAnh", new { id = a.MaHinhAnh }, FormMethod.Post, new { @class = "d-inline" }))
+                        {
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Xóa ảnh này?');">Xóa</button>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<script>
+    // Chặn ảnh quá lớn ngay trên trình duyệt, tránh lỗi "Maximum request length exceeded" (giới hạn 4 MB của ASP.NET)
+    document.querySelectorAll('input[type=file][data-max-mb]').forEach(function (el) {
+        var input = el;
+        input.addEventListener('change', function () {
+            var maxOne = parseFloat(input.dataset.maxMb) * 1024 * 1024;
+            var maxTotal = input.dataset.maxTotalMb ? parseFloat(input.dataset.maxTotalMb) * 1024 * 1024 : Infinity;
+            var total = 0;
+            if (input.files.length > 5) {
+                alert('Mỗi lần chỉ được chọn tối đa 5 ảnh.');
+                input.value = '';
+                return;
+            }
+            for (var i = 0; i < input.files.length; i++) {
+                var f = input.files[i];
+                total += f.size;
+                if (f.size > maxOne) {
+                    alert('Ảnh "' + f.name + '" vượt quá ' + input.dataset.maxMb + ' MB. Vui lòng chọn ảnh nhỏ hơn.');
+                    input.value = '';
+                    return;
+                }
+            }
+            if (total > maxTotal) {
+                alert('Tổng dung lượng các ảnh vượt quá ' + input.dataset.maxTotalMb + ' MB. Hãy chọn ít ảnh hơn.');
+                input.value = '';
+            }
+        });
+    });
+</script>

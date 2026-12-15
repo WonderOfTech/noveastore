@@ -1,0 +1,162 @@
+﻿@model WebThoiTrang.Models.ViewModel.DonCuaToiChiTietVM
+@using WebThoiTrang.Models
+@{
+    var don = Model.Don;
+    ViewBag.Title = "Đơn hàng #" + don.MaDonHang;
+    ViewBag.MucHoSo = "DonHang";
+    string trangThai = TrangThaiDon.ChuanHoa(don.TrangThaiDonHang);
+    int buoc = trangThai == TrangThaiDon.ChoXacNhan ? 1 : trangThai == TrangThaiDon.DangGiao ? 2 : trangThai == TrangThaiDon.DaGiao ? 3 : 0;
+}
+
+<div class="container py-4">
+    <div class="row g-4">
+        <div class="col-lg-3">
+            @Html.Partial("_MenuHoSo")
+        </div>
+        <div class="col-lg-9">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+                        <div>
+                            <h4 class="mb-1">Đơn hàng #@don.MaDonHang</h4>
+                            <div class="text-secondary small">Đặt lúc @don.NgayDatHang.ToString("dd/MM/yyyy HH:mm")</div>
+                        </div>
+                        <span class="badge fs-6 @TrangThaiDon.MauBadge(don.TrangThaiDonHang)">@trangThai</span>
+                    </div>
+
+                    @if (TempData["ThanhCong"] != null)
+                    {
+                        <div class="alert alert-success">@TempData["ThanhCong"]</div>
+                    }
+                    @if (TempData["ThongBao"] != null)
+                    {
+                        <div class="alert alert-info">@TempData["ThongBao"]</div>
+                    }
+                    @if (TempData["Loi"] != null)
+                    {
+                        <div class="alert alert-danger">@TempData["Loi"]</div>
+                    }
+
+                    @* Tiến trình đơn hàng *@
+                    @if (trangThai == TrangThaiDon.DaHuy)
+                    {
+                        <div class="alert alert-secondary">Đơn hàng này đã bị hủy.</div>
+                    }
+                    else
+                    {
+                        <div class="d-flex mb-4">
+                            @foreach (var b in new[] { "Chờ xác nhận", "Đang giao", "Đã giao" }.Select((ten, i) => new { ten, so = i + 1 }))
+                            {
+                                bool xong = b.so <= buoc;
+                                <div class="flex-fill text-center">
+                                    <div class="rounded-pill py-1 mx-1 @(xong ? "bg-success text-white" : "bg-light text-secondary border")">
+                                        @(xong ? "✓ " : "")@b.ten
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <div class="border rounded p-3 h-100">
+                                <div class="fw-semibold mb-2">Người nhận</div>
+                                <div>@don.TenNguoiNhan</div>
+                                <div>@don.SoDienThoaiNhan</div>
+                                @if (!string.IsNullOrEmpty(don.EmailNguoiNhan))
+                                {
+                                    <div>@don.EmailNguoiNhan</div>
+                                }
+                                <div class="text-secondary">@don.DiaChiGiaoHang</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="border rounded p-3 h-100">
+                                <div class="fw-semibold mb-2">Thanh toán</div>
+                                <div>@don.PhuongThucThanhToan</div>
+                                <div class="@(don.TrangThaiThanhToan == "Đã thanh toán" ? "text-success" : "text-secondary")">@don.TrangThaiThanhToan</div>
+                                @if (!string.IsNullOrEmpty(don.GhiChu))
+                                {
+                                    <div class="mt-2 small"><span class="text-secondary">Ghi chú:</span> @don.GhiChu</div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Sản phẩm</th>
+                                    <th>Phân loại</th>
+                                    <th class="text-end">Đơn giá</th>
+                                    <th class="text-center">SL</th>
+                                    <th class="text-end">Thành tiền</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var c in Model.ChiTiets)
+                                {
+                                    <tr>
+                                        <td>@c.TenSanPham</td>
+                                        <td class="text-secondary">@c.MauSac / @c.KichCo</td>
+                                        <td class="text-end">@c.DonGia.ToString("N0") đ</td>
+                                        <td class="text-center">@c.SoLuong</td>
+                                        <td class="text-end">@((c.ThanhTien ?? c.DonGia * c.SoLuong).ToString("N0")) đ</td>
+                                    </tr>
+                                }
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <th colspan="4" class="text-end">Tổng cộng</th>
+                                    <th class="text-end text-danger">@don.TongTien.ToString("N0") đ</th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+
+                    <div class="d-flex justify-content-between flex-wrap gap-2 mt-3">
+                        @Html.ActionLink("« Quay lại danh sách", "DonHang", null, new { @class = "btn btn-outline-secondary" })
+                        <div class="d-flex flex-wrap gap-2">
+                            @* Mua lại: thêm toàn bộ sản phẩm của đơn vào giỏ (logic ở GioHang/MuaLai) *@
+                            @using (Html.BeginForm("MuaLai", "GioHang", new { id = don.MaDonHang }, FormMethod.Post, new { @class = "m-0" }))
+                            {
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-rotate-right me-1"></i>Mua lại</button>
+                            }
+                            @if (Model.CoTheHuy)
+                            {
+                                <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#modalHuyDon">Hủy đơn hàng</button>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (Model.CoTheHuy)
+{
+    <div class="modal fade" id="modalHuyDon" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Hủy đơn hàng #@don.MaDonHang?</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body">
+                    Đơn hàng sẽ bị hủy và không thể khôi phục. Bạn có chắc chắn không?
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Không</button>
+                    @using (Html.BeginForm("HuyDonHang", "GioHang", new { id = don.MaDonHang }, FormMethod.Post, new { @class = "m-0" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-danger">Hủy đơn</button>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}

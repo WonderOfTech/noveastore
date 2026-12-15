@@ -1,0 +1,851 @@
+﻿<style>
+    .modal-backdrop.show {
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        background-color: rgba(15, 23, 42, 0.78) !important;
+    }
+
+    .modal-dialog-novea {
+        max-width: 480px;
+    }
+
+    .modal-content-novea {
+        border-radius: 20px;
+        border: none;
+        box-shadow: 0 25px 60px -10px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.15);
+        padding: 24px 28px 22px 28px;
+        position: relative;
+    }
+
+    .btn-close-novea {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background-color: #111827;
+        color: #ffffff;
+        border: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        z-index: 10;
+    }
+
+    .btn-close-novea:hover {
+        background-color: #374151;
+        transform: scale(1.08);
+    }
+
+    .input-novea {
+        height: 46px;
+        border-radius: 10px;
+        border: 1px solid #d1d5db;
+        padding-left: 14px;
+        padding-right: 42px;
+        font-size: 0.92rem;
+        transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+    }
+
+    .input-novea:focus {
+        border-color: #111827;
+        box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.1);
+    }
+
+    .btn-submit-novea {
+        height: 48px;
+        border-radius: 10px;
+        background-color: #111827;
+        color: #ffffff;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        border: none;
+        transition: background-color 0.2s, transform 0.1s;
+    }
+
+    .btn-submit-novea:hover {
+        background-color: #000000;
+        color: #ffffff;
+    }
+
+    .btn-submit-novea:active {
+        transform: scale(0.99);
+    }
+
+    .social-btn-mock {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        border: 1px solid #e5e7eb;
+        background: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.15rem;
+        transition: all 0.2s;
+        text-decoration: none;
+    }
+
+    .social-btn-mock:hover {
+        background-color: #f3f4f6;
+        border-color: #d1d5db;
+        transform: translateY(-1px);
+    }
+
+   
+    .novea-club-logo {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        user-select: none;
+    }
+
+    .novea-club-logo .novea-brand {
+        font-size: 1.25rem;
+        font-weight: 900;
+        color: #2b59d3;
+        letter-spacing: -0.3px;
+        line-height: 1;
+    }
+
+    .novea-club-logo .club-tag {
+        font-size: 0.95rem;
+        font-weight: 900;
+        color: #ffffff;
+        background-color: #2b59d3;
+        padding: 2px 7px;
+        border-radius: 4px;
+        line-height: 1;
+        letter-spacing: 0.3px;
+    }
+</style>
+
+<div class="modal fade" id="modalDangNhap" tabindex="-1" aria-labelledby="modalDangNhapLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-novea">
+        <div class="modal-content modal-content-novea">
+            <button type="button" class="btn-close-novea" data-bs-dismiss="modal" aria-label="Đóng">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div id="viewDangNhap">
+                <div class="mb-3">
+                    <div class="novea-club-logo mb-2">
+                        <span class="novea-brand">NOVEA</span>
+                        <span class="club-tag">CLUB</span>
+                    </div>
+                    <h5 class="fw-bold mt-1 mb-1 text-dark" style="line-height: 1.35; font-size: 1.25rem;">
+                        Rất nhiều đặc quyền và quyền lợi mua sắm đang chờ bạn
+                    </h5>
+                </div>
+
+                <form id="formModalDangNhap" novalidate>
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="ReturnUrl" id="modalReturnUrl" value="" />
+
+                    <div id="modalLoginAlert" class="alert alert-danger py-2 px-3 small d-none mb-3" role="alert"></div>
+                    <div id="modalLoginSuccessAlert" class="alert alert-success py-2 px-3 small d-none mb-3" role="alert"></div>
+
+                    <div class="mb-2">
+                        <input type="text"
+                               name="TenDangNhap"
+                               id="modalTenDangNhap"
+                               class="form-control input-novea"
+                               placeholder="Email hoặc Tên đăng nhập"
+                               required
+                               autocomplete="username" />
+                    </div>
+
+                    <div class="mb-2 position-relative">
+                        <input type="password"
+                               name="MatKhau"
+                               id="modalMatKhau"
+                               class="form-control input-novea"
+                               placeholder="Mật khẩu"
+                               required
+                               autocomplete="current-password" />
+                        <button type="button"
+                                class="btn btn-link position-absolute end-0 top-50 translate-middle-y text-muted text-decoration-none pe-3"
+                                id="btnToggleModalPass"
+                                tabindex="-1"
+                                style="border: none; background: transparent;">
+                            <i class="fa-regular fa-eye" id="iconModalPass"></i>
+                        </button>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="form-check small">
+                            <input class="form-check-input" type="checkbox" name="GhiNho" value="true" id="modalGhiNho" />
+                            <label class="form-check-label text-muted" for="modalGhiNho" style="font-size: 0.85rem;">
+                                Ghi nhớ đăng nhập
+                            </label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-submit-novea w-100" id="btnModalDangNhap">
+                        <span id="modalLoginText">ĐĂNG NHẬP</span>
+                        <span id="modalLoginSpinner" class="spinner-border spinner-border-sm ms-2 d-none" role="status" aria-hidden="true"></span>
+                    </button>
+
+                    <div class="d-flex align-items-center my-3">
+                        <hr class="flex-grow-1 my-0 text-muted" />
+                        <span class="px-2 text-muted small" style="font-size: 0.78rem;">Hoặc</span>
+                        <hr class="flex-grow-1 my-0 text-muted" />
+                    </div>
+
+                    <div class="text-center mb-2">
+                        <div class="text-muted small fw-medium mb-2" style="font-size: 0.82rem;">
+                            Đăng nhập hoặc đăng ký (miễn phí)
+                        </div>
+                        <div class="d-flex justify-content-center gap-2">
+                            <a href="@Url.Action("DangNhapGoogle", "TaiKhoan", new { area = "" })" class="social-btn-mock text-danger" title="Đăng nhập Google">
+                                <i class="fa-brands fa-google"></i>
+                            </a>
+                            <a href="@Url.Action("DangNhapFacebook", "TaiKhoan", new { area = "" })" class="social-btn-mock text-primary" title="Đăng nhập Facebook">
+                                <i class="fa-brands fa-facebook-f"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
+                        <a href="javascript:void(0)" onclick="switchAuthTab('register')" class="text-decoration-none fw-semibold text-dark small">
+                            Đăng ký tài khoản mới
+                        </a>
+                        <a href="javascript:void(0)"
+                           onclick="switchAuthTab('forgot')"
+                           class="text-decoration-none text-muted small">
+                            Quên mật khẩu?
+                        </a>
+                    </div>
+                </form>
+            </div>
+
+            <div id="viewDangKy" style="display: none;">
+                <div class="mb-3">
+                    <div class="novea-club-logo mb-2">
+                        <span class="novea-brand">NOVEA</span>
+                        <span class="club-tag">CLUB</span>
+                    </div>
+                    <h5 class="fw-bold mt-1 mb-1 text-dark" style="line-height: 1.35; font-size: 1.25rem;">
+                        Trở thành hội viên NOVEASTORE
+                    </h5>
+                    <p class="text-muted small mb-0" style="font-size: 0.82rem;">
+                        Nhận ngay voucher ưu đãi và tích điểm khi hoàn tất đăng ký.
+                    </p>
+                </div>
+
+                <form id="formModalDangKy" novalidate>
+                    @Html.AntiForgeryToken()
+
+                    <div id="modalRegisterAlert" class="alert alert-danger py-2 px-3 small d-none mb-3" role="alert"></div>
+
+                    <div class="row g-2 mb-2">
+                        <div class="col-6">
+                            <input type="text"
+                                   name="HoVaTen"
+                                   id="modalRegHoVaTen"
+                                   class="form-control input-novea"
+                                   placeholder="Họ và tên"
+                                   required />
+                        </div>
+                        <div class="col-6">
+                            <input type="text"
+                                   name="TenDangNhap"
+                                   id="modalRegTenDangNhap"
+                                   class="form-control input-novea"
+                                   placeholder="Tên đăng nhập"
+                                   required
+                                   autocomplete="username" />
+                        </div>
+                    </div>
+
+                    <div class="row g-2 mb-2">
+                        <div class="col-6">
+                            <input type="email"
+                                   name="Email"
+                                   id="modalRegEmail"
+                                   class="form-control input-novea"
+                                   placeholder="Email"
+                                   required
+                                   autocomplete="email" />
+                        </div>
+                        <div class="col-6">
+                            <input type="tel"
+                                   name="SoDienThoai"
+                                   id="modalRegSoDienThoai"
+                                   class="form-control input-novea"
+                                   placeholder="Số điện thoại" />
+                        </div>
+                    </div>
+
+                    <div class="row g-2 mb-2">
+                        <div class="col-6 position-relative">
+                            <input type="password"
+                                   name="MatKhau"
+                                   id="modalRegMatKhau"
+                                   class="form-control input-novea"
+                                   placeholder="Mật khẩu"
+                                   required
+                                   autocomplete="new-password" />
+                            <button type="button"
+                                    class="btn btn-link position-absolute end-0 top-50 translate-middle-y text-muted text-decoration-none pe-2"
+                                    id="btnToggleRegPass"
+                                    tabindex="-1"
+                                    style="border: none; background: transparent;">
+                                <i class="fa-regular fa-eye" id="iconRegPass"></i>
+                            </button>
+                        </div>
+                        <div class="col-6 position-relative">
+                            <input type="password"
+                                   name="XacNhanMatKhau"
+                                   id="modalRegXacNhanMatKhau"
+                                   class="form-control input-novea"
+                                   placeholder="Xác nhận mật khẩu"
+                                   required
+                                   autocomplete="new-password" />
+                            <button type="button"
+                                    class="btn btn-link position-absolute end-0 top-50 translate-middle-y text-muted text-decoration-none pe-2"
+                                    id="btnToggleRegConfirmPass"
+                                    tabindex="-1"
+                                    style="border: none; background: transparent;">
+                                <i class="fa-regular fa-eye" id="iconRegConfirmPass"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <input type="text"
+                               name="DiaChi"
+                               id="modalRegDiaChi"
+                               class="form-control input-novea"
+                               placeholder="Địa chỉ giao hàng (tuỳ chọn)" />
+                    </div>
+
+                    <button type="submit" class="btn btn-submit-novea w-100" id="btnModalDangKy">
+                        <span id="modalRegisterText">TẠO TÀI KHOẢN</span>
+                        <span id="modalRegisterSpinner" class="spinner-border spinner-border-sm ms-2 d-none" role="status" aria-hidden="true"></span>
+                    </button>
+
+                    <div class="text-center mt-3 pt-2 border-top">
+                        <span class="text-muted small">Đã có tài khoản? </span>
+                        <a href="javascript:void(0)" onclick="switchAuthTab('login')" class="text-decoration-none fw-semibold text-dark small">
+                            Đăng nhập ngay
+                        </a>
+                    </div>
+                </form>
+            </div>
+
+            <div id="viewQuenMatKhau" style="display: none;">
+                <div class="mb-3">
+                    <div class="novea-club-logo mb-2">
+                        <span class="novea-brand">NOVEA</span>
+                        <span class="club-tag">CLUB</span>
+                    </div>
+                    <h5 class="fw-bold mt-1 mb-1 text-dark" style="line-height: 1.35; font-size: 1.25rem;">
+                        Khôi phục mật khẩu
+                    </h5>
+                    <p class="text-muted small mb-0" id="modalForgotSubtitle" style="font-size: 0.82rem;">
+                        Nhập email hoặc tên đăng nhập để nhận mã xác nhận 6 chữ số qua email.
+                    </p>
+                </div>
+
+                <div id="modalForgotErrorAlert" class="alert alert-danger py-2 px-3 small d-none mb-3" role="alert"></div>
+                <div id="modalForgotSuccessAlert" class="alert alert-success py-2 px-3 small d-none mb-3" role="alert"></div>
+
+                <form id="formModalQuenMatKhauGuiMa" novalidate>
+                    @Html.AntiForgeryToken()
+                    <div class="mb-3">
+                        <input type="text"
+                               name="TaiKhoan"
+                               id="modalForgotAccount"
+                               class="form-control input-novea"
+                               placeholder="Email hoặc Tên đăng nhập"
+                               required
+                               autocomplete="username" />
+                    </div>
+                    <button type="submit" class="btn btn-submit-novea w-100" id="btnModalForgotSend">
+                        <span id="modalForgotSendText">GỬI MÃ XÁC NHẬN</span>
+                        <span id="modalForgotSendSpinner" class="spinner-border spinner-border-sm ms-2 d-none" role="status" aria-hidden="true"></span>
+                    </button>
+                </form>
+
+                <form id="formModalQuenMatKhauDatLai" style="display: none;" novalidate>
+                    @Html.AntiForgeryToken()
+                    <div class="mb-2">
+                        <input type="text"
+                               name="MaXacNhan"
+                               id="modalForgotOtp"
+                               class="form-control input-novea"
+                               placeholder="Mã xác nhận (6 chữ số)"
+                               maxlength="6"
+                               inputmode="numeric"
+                               required
+                               autocomplete="one-time-code" />
+                    </div>
+                    <div class="mb-2 position-relative">
+                        <input type="password"
+                               name="MatKhauMoi"
+                               id="modalForgotNewPass"
+                               class="form-control input-novea"
+                               placeholder="Mật khẩu mới (tối thiểu 6 ký tự)"
+                               required
+                               autocomplete="new-password" />
+                        <button type="button"
+                                class="btn btn-link position-absolute end-0 top-50 translate-middle-y text-muted text-decoration-none pe-3"
+                                id="btnToggleForgotNewPass"
+                                tabindex="-1"
+                                style="border: none; background: transparent;">
+                            <i class="fa-regular fa-eye" id="iconForgotNewPass"></i>
+                        </button>
+                    </div>
+                    <div class="mb-3 position-relative">
+                        <input type="password"
+                               name="XacNhanMatKhauMoi"
+                               id="modalForgotConfirmPass"
+                               class="form-control input-novea"
+                               placeholder="Xác nhận mật khẩu mới"
+                               required
+                               autocomplete="new-password" />
+                        <button type="button"
+                                class="btn btn-link position-absolute end-0 top-50 translate-middle-y text-muted text-decoration-none pe-3"
+                                id="btnToggleForgotConfirmPass"
+                                tabindex="-1"
+                                style="border: none; background: transparent;">
+                            <i class="fa-regular fa-eye" id="iconForgotConfirmPass"></i>
+                        </button>
+                    </div>
+                    <button type="submit" class="btn btn-submit-novea w-100" id="btnModalForgotReset">
+                        <span id="modalForgotResetText">ĐẶT LẠI MẬT KHẨU</span>
+                        <span id="modalForgotResetSpinner" class="spinner-border spinner-border-sm ms-2 d-none" role="status" aria-hidden="true"></span>
+                    </button>
+                    <div class="text-center mt-2">
+                        <a href="javascript:void(0)" id="btnForgotBackToStep1" class="text-decoration-none text-muted small">
+                            Gửi lại mã xác nhận khác
+                        </a>
+                    </div>
+                </form>
+
+                <div class="text-center mt-3 pt-2 border-top">
+                    <a href="javascript:void(0)" onclick="switchAuthTab('login')" class="text-decoration-none fw-semibold text-dark small">
+                        <i class="fa-solid fa-arrow-left me-1"></i> Quay lại đăng nhập
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    function resetForgotPasswordView() {
+        var step1 = document.getElementById('formModalQuenMatKhauGuiMa');
+        var step2 = document.getElementById('formModalQuenMatKhauDatLai');
+        var err = document.getElementById('modalForgotErrorAlert');
+        var ok = document.getElementById('modalForgotSuccessAlert');
+        var sub = document.getElementById('modalForgotSubtitle');
+        if (step1) step1.style.display = 'block';
+        if (step2) step2.style.display = 'none';
+        if (err) { err.classList.add('d-none'); err.innerText = ''; }
+        if (ok) { ok.classList.add('d-none'); ok.innerText = ''; }
+        if (sub) sub.innerText = 'Nhập email hoặc tên đăng nhập để nhận mã xác nhận 6 chữ số qua email.';
+    }
+
+    function switchAuthTab(tab, keepLoginSuccess) {
+        var viewLogin = document.getElementById('viewDangNhap');
+        var viewRegister = document.getElementById('viewDangKy');
+        var viewForgot = document.getElementById('viewQuenMatKhau');
+        var btnTabLogin = document.getElementById('tabBtnLogin');
+        var btnTabRegister = document.getElementById('tabBtnRegister');
+
+        var alertLogin = document.getElementById('modalLoginAlert');
+        var alertLoginSuccess = document.getElementById('modalLoginSuccessAlert');
+        var alertRegister = document.getElementById('modalRegisterAlert');
+        if (alertLogin) { alertLogin.classList.add('d-none'); alertLogin.innerText = ''; }
+        if (alertLoginSuccess && !keepLoginSuccess) { alertLoginSuccess.classList.add('d-none'); alertLoginSuccess.innerText = ''; }
+        if (alertRegister) { alertRegister.classList.add('d-none'); alertRegister.innerText = ''; }
+
+        if (tab === 'register') {
+            viewLogin.style.display = 'none';
+            viewRegister.style.display = 'block';
+            if (viewForgot) viewForgot.style.display = 'none';
+            if (btnTabLogin) btnTabLogin.classList.remove('active');
+            if (btnTabRegister) btnTabRegister.classList.add('active');
+        } else if (tab === 'forgot') {
+            viewLogin.style.display = 'none';
+            viewRegister.style.display = 'none';
+            if (viewForgot) viewForgot.style.display = 'block';
+            resetForgotPasswordView();
+        } else {
+            viewLogin.style.display = 'block';
+            viewRegister.style.display = 'none';
+            if (viewForgot) viewForgot.style.display = 'none';
+            if (btnTabRegister) btnTabRegister.classList.remove('active');
+            if (btnTabLogin) btnTabLogin.classList.add('active');
+        }
+    }
+
+    (function () {
+        var modalEl = document.getElementById('modalDangNhap');
+        if (modalEl) {
+            modalEl.addEventListener('show.bs.modal', function (event) {
+                var button = event.relatedTarget;
+                if (button) {
+                    if (button.getAttribute('data-auth-mode') === 'register') {
+                        switchAuthTab('register');
+                    } else {
+                        switchAuthTab('login');
+                    }
+                    var ret = button.getAttribute('data-return-url');
+                    var hiddenRet = document.getElementById('modalReturnUrl');
+                    if (ret && hiddenRet) {
+                        hiddenRet.value = ret;
+                    }
+                }
+            });
+
+            try {
+                var searchParams = new URLSearchParams(window.location.search);
+                var authMode = searchParams.get('auth');
+                if (authMode === 'login' || authMode === 'register') {
+                    switchAuthTab(authMode);
+
+                    var retUrl = searchParams.get('returnUrl') || searchParams.get('ReturnUrl');
+                    if (retUrl) {
+                        var hiddenRet = document.getElementById('modalReturnUrl');
+                        if (hiddenRet) hiddenRet.value = retUrl;
+                    }
+
+                    if (window.bootstrap && bootstrap.Modal) {
+                        var bsModal = bootstrap.Modal.getOrCreateInstance(modalEl);
+                        bsModal.show();
+                    }
+
+                    if (window.history && window.history.replaceState) {
+                        searchParams.delete('auth');
+                        var cleanSearch = searchParams.toString();
+                        var cleanPath = window.location.pathname + (cleanSearch ? '?' + cleanSearch : '') + window.location.hash;
+                        window.history.replaceState({}, document.title, cleanPath);
+                    }
+                }
+            } catch (err) {
+                console.error('Lỗi tự động mở modal auth:', err);
+            }
+        }
+
+        function setupTogglePassword(btnId, inputId, iconId) {
+            var btn = document.getElementById(btnId);
+            var input = document.getElementById(inputId);
+            var icon = document.getElementById(iconId);
+            if (btn && input && icon) {
+                btn.addEventListener('click', function () {
+                    if (input.type === 'password') {
+                        input.type = 'text';
+                        icon.className = 'fa-regular fa-eye-slash';
+                    } else {
+                        input.type = 'password';
+                        icon.className = 'fa-regular fa-eye';
+                    }
+                });
+            }
+        }
+
+        setupTogglePassword('btnToggleModalPass', 'modalMatKhau', 'iconModalPass');
+        setupTogglePassword('btnToggleRegPass', 'modalRegMatKhau', 'iconRegPass');
+        setupTogglePassword('btnToggleRegConfirmPass', 'modalRegXacNhanMatKhau', 'iconRegConfirmPass');
+        setupTogglePassword('btnToggleForgotNewPass', 'modalForgotNewPass', 'iconForgotNewPass');
+        setupTogglePassword('btnToggleForgotConfirmPass', 'modalForgotConfirmPass', 'iconForgotConfirmPass');
+
+        var formLogin = document.getElementById('formModalDangNhap');
+        if (formLogin) {
+            formLogin.addEventListener('submit', function (e) {
+                e.preventDefault();
+
+                var alertBox = document.getElementById('modalLoginAlert');
+                var btn = document.getElementById('btnModalDangNhap');
+                var text = document.getElementById('modalLoginText');
+                var spinner = document.getElementById('modalLoginSpinner');
+
+                var taiKhoan = (document.getElementById('modalTenDangNhap').value || '').trim();
+                var matKhau = (document.getElementById('modalMatKhau').value || '').trim();
+
+                if (!taiKhoan || !matKhau) {
+                    alertBox.innerText = 'Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu.';
+                    alertBox.classList.remove('d-none');
+                    return;
+                }
+
+                alertBox.classList.add('d-none');
+                alertBox.innerText = '';
+                btn.disabled = true;
+                spinner.classList.remove('d-none');
+                text.innerText = 'Đang kiểm tra...';
+
+                var formData = new FormData(formLogin);
+
+                fetch('@Url.Action("DangNhapAjax", "TaiKhoan", new { area = "" })', {
+                    method: 'POST',
+                    body: formData,
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                })
+                .then(function (res) {
+                    if (!res.ok) throw new Error('Lỗi máy chủ: ' + res.status);
+                    return res.json();
+                })
+                .then(function (data) {
+                    if (data && data.success) {
+                        text.innerText = 'Đăng nhập thành công!';
+                        window.location.href = data.redirectUrl || window.location.href;
+                    } else {
+                        btn.disabled = false;
+                        spinner.classList.add('d-none');
+                        text.innerText = 'ĐĂNG NHẬP';
+                        alertBox.innerText = (data && data.message) ? data.message : 'Tên đăng nhập hoặc mật khẩu không chính xác.';
+                        alertBox.classList.remove('d-none');
+                    }
+                })
+                .catch(function () {
+                    btn.disabled = false;
+                    spinner.classList.add('d-none');
+                    text.innerText = 'ĐĂNG NHẬP';
+                    alertBox.innerText = 'Không thể kết nối máy chủ. Vui lòng thử lại sau.';
+                    alertBox.classList.remove('d-none');
+                });
+            });
+        }
+
+        var formReg = document.getElementById('formModalDangKy');
+        if (formReg) {
+            formReg.addEventListener('submit', function (e) {
+                e.preventDefault();
+
+                var alertBox = document.getElementById('modalRegisterAlert');
+                var btn = document.getElementById('btnModalDangKy');
+                var text = document.getElementById('modalRegisterText');
+                var spinner = document.getElementById('modalRegisterSpinner');
+
+                var hoTen = (document.getElementById('modalRegHoVaTen').value || '').trim();
+                var tenDn = (document.getElementById('modalRegTenDangNhap').value || '').trim();
+                var email = (document.getElementById('modalRegEmail').value || '').trim();
+                var mk = (document.getElementById('modalRegMatKhau').value || '').trim();
+                var xnMk = (document.getElementById('modalRegXacNhanMatKhau').value || '').trim();
+
+                if (!hoTen || !tenDn || !email || !mk || !xnMk) {
+                    alertBox.innerText = 'Vui lòng điền đầy đủ các thông tin bắt buộc.';
+                    alertBox.classList.remove('d-none');
+                    return;
+                }
+
+                if (mk.length < 6) {
+                    alertBox.innerText = 'Mật khẩu phải có tối thiểu 6 ký tự.';
+                    alertBox.classList.remove('d-none');
+                    return;
+                }
+
+                if (mk !== xnMk) {
+                    alertBox.innerText = 'Mật khẩu xác nhận không khớp.';
+                    alertBox.classList.remove('d-none');
+                    return;
+                }
+
+                alertBox.classList.add('d-none');
+                alertBox.innerText = '';
+                btn.disabled = true;
+                spinner.classList.remove('d-none');
+                text.innerText = 'Đang tạo tài khoản...';
+
+                var formData = new FormData(formReg);
+
+                fetch('@Url.Action("DangKyAjax", "TaiKhoan", new { area = "" })', {
+                    method: 'POST',
+                    body: formData,
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                })
+                .then(function (res) {
+                    if (!res.ok) throw new Error('Lỗi máy chủ: ' + res.status);
+                    return res.json();
+                })
+                .then(function (data) {
+                    if (data && data.success) {
+                        text.innerText = 'Đăng ký thành công!';
+                        window.location.href = data.redirectUrl || window.location.href;
+                    } else {
+                        btn.disabled = false;
+                        spinner.classList.add('d-none');
+                        text.innerText = 'TẠO TÀI KHOẢN';
+                        alertBox.innerText = (data && data.message) ? data.message : 'Đăng ký không thành công.';
+                        alertBox.classList.remove('d-none');
+                    }
+                })
+                .catch(function () {
+                    btn.disabled = false;
+                    spinner.classList.add('d-none');
+                    text.innerText = 'TẠO TÀI KHOẢN';
+                    alertBox.innerText = 'Không thể kết nối máy chủ. Vui lòng thử lại sau.';
+                    alertBox.classList.remove('d-none');
+                });
+            });
+        }
+
+        var formForgotSend = document.getElementById('formModalQuenMatKhauGuiMa');
+        var formForgotReset = document.getElementById('formModalQuenMatKhauDatLai');
+        var btnForgotBack = document.getElementById('btnForgotBackToStep1');
+
+        if (btnForgotBack) {
+            btnForgotBack.addEventListener('click', function () {
+                resetForgotPasswordView();
+            });
+        }
+
+        if (formForgotSend) {
+            formForgotSend.addEventListener('submit', function (e) {
+                e.preventDefault();
+
+                var errBox = document.getElementById('modalForgotErrorAlert');
+                var okBox = document.getElementById('modalForgotSuccessAlert');
+                var btn = document.getElementById('btnModalForgotSend');
+                var text = document.getElementById('modalForgotSendText');
+                var spinner = document.getElementById('modalForgotSendSpinner');
+                var taiKhoan = (document.getElementById('modalForgotAccount').value || '').trim();
+
+                errBox.classList.add('d-none');
+                errBox.innerText = '';
+                okBox.classList.add('d-none');
+                okBox.innerText = '';
+
+                if (!taiKhoan) {
+                    errBox.innerText = 'Vui lòng nhập email hoặc tên đăng nhập.';
+                    errBox.classList.remove('d-none');
+                    return;
+                }
+
+                btn.disabled = true;
+                spinner.classList.remove('d-none');
+                text.innerText = 'Đang gửi mã...';
+
+                fetch('@Url.Action("GuiMaQuenMatKhauAjax", "TaiKhoan", new { area = "" })', {
+                    method: 'POST',
+                    body: new FormData(formForgotSend),
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                })
+                .then(function (res) {
+                    if (!res.ok) throw new Error('Lỗi máy chủ: ' + res.status);
+                    return res.json();
+                })
+                .then(function (data) {
+                    btn.disabled = false;
+                    spinner.classList.add('d-none');
+                    text.innerText = 'GỬI MÃ XÁC NHẬN';
+
+                    if (data && data.success) {
+                        formForgotSend.style.display = 'none';
+                        formForgotReset.style.display = 'block';
+                        document.getElementById('modalForgotOtp').value = '';
+                        document.getElementById('modalForgotNewPass').value = '';
+                        document.getElementById('modalForgotConfirmPass').value = '';
+                        var sub = document.getElementById('modalForgotSubtitle');
+                        if (sub && data.maskedEmail) {
+                            sub.innerText = 'Nhập mã xác nhận đã gửi tới ' + data.maskedEmail + ' và mật khẩu mới.';
+                        }
+                        okBox.innerText = data.message || 'Mã xác nhận đã được gửi tới email của bạn.';
+                        okBox.classList.remove('d-none');
+                    } else {
+                        errBox.innerText = (data && data.message) ? data.message : 'Không thể gửi mã xác nhận.';
+                        errBox.classList.remove('d-none');
+                    }
+                })
+                .catch(function () {
+                    btn.disabled = false;
+                    spinner.classList.add('d-none');
+                    text.innerText = 'GỬI MÃ XÁC NHẬN';
+                    errBox.innerText = 'Không thể kết nối máy chủ. Vui lòng thử lại sau.';
+                    errBox.classList.remove('d-none');
+                });
+            });
+        }
+
+        if (formForgotReset) {
+            formForgotReset.addEventListener('submit', function (e) {
+                e.preventDefault();
+
+                var errBox = document.getElementById('modalForgotErrorAlert');
+                var okBox = document.getElementById('modalForgotSuccessAlert');
+                var btn = document.getElementById('btnModalForgotReset');
+                var text = document.getElementById('modalForgotResetText');
+                var spinner = document.getElementById('modalForgotResetSpinner');
+
+                var ma = (document.getElementById('modalForgotOtp').value || '').trim();
+                var mkMoi = (document.getElementById('modalForgotNewPass').value || '').trim();
+                var xnMkMoi = (document.getElementById('modalForgotConfirmPass').value || '').trim();
+
+                errBox.classList.add('d-none');
+                errBox.innerText = '';
+
+                if (!/^\d{6}$/.test(ma)) {
+                    errBox.innerText = 'Mã xác nhận phải gồm đúng 6 chữ số.';
+                    errBox.classList.remove('d-none');
+                    return;
+                }
+                if (mkMoi.length < 6) {
+                    errBox.innerText = 'Mật khẩu mới phải có tối thiểu 6 ký tự.';
+                    errBox.classList.remove('d-none');
+                    return;
+                }
+                if (mkMoi !== xnMkMoi) {
+                    errBox.innerText = 'Mật khẩu xác nhận không khớp.';
+                    errBox.classList.remove('d-none');
+                    return;
+                }
+
+                btn.disabled = true;
+                spinner.classList.remove('d-none');
+                text.innerText = 'Đang cập nhật...';
+
+                fetch('@Url.Action("DatLaiMatKhauAjax", "TaiKhoan", new { area = "" })', {
+                    method: 'POST',
+                    body: new FormData(formForgotReset),
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                })
+                .then(function (res) {
+                    if (!res.ok) throw new Error('Lỗi máy chủ: ' + res.status);
+                    return res.json();
+                })
+                .then(function (data) {
+                    btn.disabled = false;
+                    spinner.classList.add('d-none');
+                    text.innerText = 'ĐẶT LẠI MẬT KHẨU';
+
+                    if (data && data.success) {
+                        var loginUserInput = document.getElementById('modalTenDangNhap');
+                        var loginPassInput = document.getElementById('modalMatKhau');
+                        var loginSuccessBox = document.getElementById('modalLoginSuccessAlert');
+                        if (loginUserInput && data.tenDangNhap) loginUserInput.value = data.tenDangNhap;
+                        if (loginPassInput) loginPassInput.value = '';
+                        if (loginSuccessBox) {
+                            loginSuccessBox.innerText = data.message || 'Đặt lại mật khẩu thành công!';
+                            loginSuccessBox.classList.remove('d-none');
+                        }
+                        switchAuthTab('login', true);
+                    } else {
+                        okBox.classList.add('d-none');
+                        errBox.innerText = (data && data.message) ? data.message : 'Đặt lại mật khẩu không thành công.';
+                        errBox.classList.remove('d-none');
+                        if (data && data.expired) {
+                            formForgotReset.style.display = 'none';
+                            formForgotSend.style.display = 'block';
+                        }
+                    }
+                })
+                .catch(function () {
+                    btn.disabled = false;
+                    spinner.classList.add('d-none');
+                    text.innerText = 'ĐẶT LẠI MẬT KHẨU';
+                    errBox.innerText = 'Không thể kết nối máy chủ. Vui lòng thử lại sau.';
+                    errBox.classList.remove('d-none');
+                });
+            });
+        }
+    })();
+</script>

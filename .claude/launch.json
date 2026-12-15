@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "noveastore",
+      "runtimeExecutable": "C:\\Program Files\\IIS Express\\iisexpress.exe",
+      "runtimeArgs": ["/path:D:\\DuAnCaNhan\\noveastore\\WebThoiTrang", "/port:54841"],
+      "port": 54841
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+﻿@{
+    string muc = ViewBag.MucHoSo as string;
+}
+<div class="card border-0 shadow-sm mb-3">
+    <div class="card-body text-center">
+        <div class="rounded-circle bg-primary bg-opacity-10 text-primary d-inline-flex align-items-center justify-content-center mb-2" style="width:64px;height:64px;">
+            <i class="fa-solid fa-user fs-3"></i>
+        </div>
+        <div class="fw-semibold">@WebThoiTrang.Helpers.AuthHelper.LayHoVaTen()</div>
+        <div class="small text-secondary">@WebThoiTrang.Helpers.AuthHelper.LayTenDangNhap()</div>
+    </div>
+    <div class="list-group list-group-flush">
+        <a href="@Url.Action("Index", "HoSo")" class="list-group-item list-group-item-action @(muc == "HoSo" ? "active" : "")">
+            <i class="fa-regular fa-id-card me-2"></i>Thông tin tài khoản
+        </a>
+        <a href="@Url.Action("DonHang", "HoSo")" class="list-group-item list-group-item-action @(muc == "DonHang" ? "active" : "")">
+            <i class="fa-solid fa-box me-2"></i>Đơn hàng của tôi
+        </a>
+        <a href="@Url.Action("DoiMatKhau", "HoSo")" class="list-group-item list-group-item-action @(muc == "DoiMatKhau" ? "active" : "")">
+            <i class="fa-solid fa-key me-2"></i>Đổi mật khẩu
+        </a>
+    </div>
+</div>

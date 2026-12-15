@@ -1,0 +1,278 @@
+﻿@model WebThoiTrang.Models.ViewModel.SanPhamChiTietVM
+@{
+    ViewBag.Title = Model.TenSanPham;
+    var anhDau = Model.Anhs.Count > 0 ? Model.Anhs[0].DuongDan : null;
+    string giaHienThi = !Model.GiaThapNhat.HasValue
+        ? "Liên hệ"
+        : (Model.GiaThapNhat == Model.GiaCaoNhat
+            ? Model.GiaThapNhat.Value.ToString("N0") + " đ"
+            : Model.GiaThapNhat.Value.ToString("N0") + " đ - " + Model.GiaCaoNhat.Value.ToString("N0") + " đ");
+}
+
+<div class="container mt-4 mb-5">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb bg-white rounded-pill px-4 py-2 shadow-sm">
+            <li class="breadcrumb-item"><a href="/Home/Index" class="text-decoration-none">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a href="/Home/Index?category=@Url.Encode(Model.TenDanhMuc)" class="text-decoration-none">@Model.TenDanhMuc</a></li>
+            <li class="breadcrumb-item active text-truncate" aria-current="page">@Model.TenSanPham</li>
+        </ol>
+    </nav>
+
+    @if (TempData["Loi"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Loi"]</div>
+    }
+    @if (TempData["ThanhCong"] != null)
+    {
+        <div class="alert alert-success">@TempData["ThanhCong"]</div>
+    }
+
+    <div class="bg-white rounded-4 shadow-sm p-4">
+        <div class="row g-4">
+            <!-- Cột ảnh -->
+            <div class="col-md-6">
+                <div class="ratio ratio-1x1 rounded-4 overflow-hidden bg-light mb-3">
+                    @if (anhDau != null)
+                    {
+                        <img id="anhChinh" src="@Url.Content("~" + anhDau)" alt="@Model.TenSanPham" style="object-fit: cover;" />
+                    }
+                    else
+                    {
+                        <div class="d-flex align-items-center justify-content-center text-muted">Chưa có ảnh</div>
+                    }
+                </div>
+                <div id="dsAnhNho" class="d-flex flex-wrap gap-2">
+                    @foreach (var a in Model.Anhs)
+                    {
+                        <img src="@Url.Content("~" + a.DuongDan)" data-mau="@(a.MauSac ?? "")" class="anh-nho rounded-3 border" alt="" />
+                    }
+                </div>
+            </div>
+
+            <!-- Cột thông tin -->
+            <div class="col-md-6">
+                <span class="badge bg-light text-dark border mb-2">@Model.TenDanhMuc</span>
+                <h2 class="fw-bold">@Model.TenSanPham</h2>
+                <p id="giaBan" class="text-danger fw-bold fs-3 mb-1">@giaHienThi</p>
+                <p id="tinhTrangKho" class="text-muted mb-4">
+                    @(Model.TongTon > 0 ? "Còn hàng" : "Tạm hết hàng")
+                </p>
+
+                @if (Model.BienThes.Count == 0)
+                {
+                    <div class="alert alert-warning">Sản phẩm đang được cập nhật phân loại, vui lòng quay lại sau.</div>
+                }
+                else
+                {
+                    <div class="mb-3">
+                        <div class="fw-semibold mb-2">Màu sắc: <span id="mauDaChon" class="fw-normal text-muted">chưa chọn</span></div>
+                        <div class="d-flex flex-wrap gap-2">
+                            @foreach (var m in Model.MauSacs)
+                            {
+                                <button type="button" class="btn btn-outline-dark btn-sm nut-mau" data-mau="@m">@m</button>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="fw-semibold mb-2">Kích cỡ: <span id="sizeDaChon" class="fw-normal text-muted">chưa chọn</span></div>
+                        <div class="d-flex flex-wrap gap-2">
+                            @foreach (var k in Model.KichCos)
+                            {
+                                <button type="button" class="btn btn-outline-dark btn-sm nut-size" data-size="@k">@k</button>
+                            }
+                        </div>
+                    </div>
+
+                    if (WebThoiTrang.Helpers.AuthHelper.DaDangNhap())
+                    {
+                    using (Html.BeginForm("ThemVao", "GioHang", FormMethod.Post, new { id = "formThemVao", @class = "mt-4" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="maBienThe" id="maBienThe" />
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <label for="soLuong" class="fw-semibold mb-0">Số lượng</label>
+                            <input type="number" name="soLuong" id="soLuong" value="1" min="1" class="form-control" style="width: 100px;" />
+                        </div>
+                        <button type="submit" id="nutThemVao" class="btn btn-dark btn-lg w-100 rounded-pill" disabled>
+                            <i class="fa-solid fa-bag-shopping me-2"></i><span id="chuNutThem">Chọn màu và kích cỡ</span>
+                        </button>
+                    }
+                    }
+                    else
+                    {
+                        <div class="mt-4">
+                            <button type="button"
+                                    class="btn btn-outline-dark btn-lg w-100 rounded-pill"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#modalDangNhap"
+                                    data-return-url="@Request.RawUrl">
+                                <i class="fa-regular fa-user me-2"></i>Đăng nhập để mua hàng
+                            </button>
+                            <p class="text-muted small text-center mt-2 mb-0">Bạn vẫn có thể chọn màu và kích cỡ để xem giá, tồn kho.</p>
+                        </div>
+                    }
+                }
+
+                @if (!string.IsNullOrWhiteSpace(Model.MoTa))
+                {
+                    <hr class="my-4" />
+                    <h5 class="fw-bold">Mô tả sản phẩm</h5>
+                    <p class="text-muted" style="white-space: pre-line;">@Model.MoTa</p>
+                }
+            </div>
+        </div>
+    </div>
+
+    @if (Model.LienQuan.Count > 0)
+    {
+        <h4 class="fw-bold mt-5 mb-3">Sản phẩm cùng danh mục</h4>
+        <div class="row g-4">
+            @foreach (var s in Model.LienQuan)
+            {
+                <div class="col-6 col-md-3">
+                    <a href="@Url.Action("ChiTiet", "SanPham", new { id = s.MaSanPham })" class="text-decoration-none text-dark">
+                        <div class="card h-100 border-0 shadow-sm" style="border-radius: 12px; overflow: hidden;">
+                            @if (!string.IsNullOrEmpty(s.HinhAnh))
+                            {
+                                <img src="@Url.Content("~" + s.HinhAnh)" class="card-img-top" alt="@s.TenSanPham" style="height: 260px; object-fit: cover;" />
+                            }
+                            <div class="card-body text-center">
+                                <h6 class="card-title text-truncate" title="@s.TenSanPham">@s.TenSanPham</h6>
+                                <p class="text-danger fw-bold mb-0">@(s.GiaTu.HasValue ? s.GiaTu.Value.ToString("N0") + " đ" : "Liên hệ")</p>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<style>
+    .anh-nho { width: 72px; height: 72px; object-fit: cover; cursor: pointer; opacity: .7; }
+    .anh-nho:hover, .anh-nho.dang-chon { opacity: 1; outline: 2px solid var(--brand, #4f6bed); }
+    .nut-mau.active, .nut-size.active { color: #fff; background-color: #212529; }
+    .nut-size.het-hang { text-decoration: line-through; opacity: .45; }
+</style>
+
+<script>
+    (function () {
+        // Danh sách biến thể đang bán: mã, size, màu, giá, tồn
+        var bienThes = @Html.Raw(System.Web.Helpers.Json.Encode(Model.BienThes));
+        var giaMacDinh = @Html.Raw(System.Web.Helpers.Json.Encode(giaHienThi));
+        var mauChon = null, sizeChon = null;
+
+        var anhChinh = document.getElementById('anhChinh');
+        var anhNhos = Array.prototype.slice.call(document.querySelectorAll('.anh-nho'));
+        var nutMaus = Array.prototype.slice.call(document.querySelectorAll('.nut-mau'));
+        var nutSizes = Array.prototype.slice.call(document.querySelectorAll('.nut-size'));
+
+        function dinhDangTien(so) { return Number(so).toLocaleString('vi-VN') + ' đ'; }
+
+        function timBienThe(mau, size) {
+            for (var i = 0; i < bienThes.length; i++)
+                if (bienThes[i].MauSac === mau && bienThes[i].KichCo === size) return bienThes[i];
+            return null;
+        }
+
+        function chonAnh(img) {
+            if (!anhChinh || !img) return;
+            anhChinh.src = img.src;
+            anhNhos.forEach(function (a) { a.classList.toggle('dang-chon', a === img); });
+        }
+
+        // Chọn màu thì chỉ hiện ảnh của màu đó (và ảnh dùng chung); màu không có ảnh riêng thì hiện tất cả
+        function locAnhTheoMau() {
+            var coAnhRieng = anhNhos.some(function (a) { return a.getAttribute('data-mau') === mauChon; });
+            var anhDau = null;
+            anhNhos.forEach(function (a) {
+                var mau = a.getAttribute('data-mau');
+                var hien = !mauChon || !coAnhRieng || mau === mauChon || mau === '';
+                a.classList.toggle('d-none', !hien);
+                if (hien && !anhDau && (!coAnhRieng || mau === mauChon)) anhDau = a;
+            });
+            if (anhDau) chonAnh(anhDau);
+        }
+
+        // Size nào không có ở màu đang chọn, hoặc hết hàng, thì khóa lại
+        function capNhatSize() {
+            nutSizes.forEach(function (nut) {
+                var size = nut.getAttribute('data-size');
+                var bt = mauChon ? timBienThe(mauChon, size) : null;
+                var khongCo = mauChon && (!bt || bt.SoLuongTon <= 0);
+                nut.disabled = !!khongCo;
+                nut.classList.toggle('het-hang', !!(bt && bt.SoLuongTon <= 0));
+                if (khongCo && sizeChon === size) { sizeChon = null; nut.classList.remove('active'); }
+            });
+        }
+
+        function capNhatThongTin() {
+            document.getElementById('mauDaChon').textContent = mauChon || 'chưa chọn';
+            document.getElementById('sizeDaChon').textContent = sizeChon || 'chưa chọn';
+
+            var bt = (mauChon && sizeChon) ? timBienThe(mauChon, sizeChon) : null;
+            // Chưa đăng nhập thì không có form mua hàng, chỉ cập nhật giá và tồn kho
+            var nut = document.getElementById('nutThemVao');
+            var chuNut = document.getElementById('chuNutThem');
+            var oSoLuong = document.getElementById('soLuong');
+            var oMaBienThe = document.getElementById('maBienThe');
+
+            if (bt) {
+                document.getElementById('giaBan').textContent = dinhDangTien(bt.GiaBan);
+                document.getElementById('tinhTrangKho').textContent = bt.SoLuongTon > 0 ? 'Còn ' + bt.SoLuongTon + ' sản phẩm' : 'Hết hàng';
+                if (oMaBienThe) oMaBienThe.value = bt.MaBienThe;
+                if (oSoLuong) {
+                    oSoLuong.max = bt.SoLuongTon;
+                    if (Number(oSoLuong.value) > bt.SoLuongTon) oSoLuong.value = Math.max(bt.SoLuongTon, 1);
+                }
+                if (nut) nut.disabled = bt.SoLuongTon <= 0;
+                if (chuNut) chuNut.textContent = bt.SoLuongTon > 0 ? 'Thêm vào giỏ hàng' : 'Hết hàng';
+            } else {
+                document.getElementById('giaBan').textContent = giaMacDinh;
+                if (oMaBienThe) oMaBienThe.value = '';
+                if (oSoLuong) oSoLuong.removeAttribute('max');
+                if (nut) nut.disabled = true;
+                if (chuNut) chuNut.textContent = 'Chọn màu và kích cỡ';
+            }
+        }
+
+        nutMaus.forEach(function (nut) {
+            nut.addEventListener('click', function () {
+                mauChon = nut.getAttribute('data-mau');
+                nutMaus.forEach(function (n) { n.classList.toggle('active', n === nut); });
+                capNhatSize();
+                locAnhTheoMau();
+                capNhatThongTin();
+            });
+        });
+
+        nutSizes.forEach(function (nut) {
+            nut.addEventListener('click', function () {
+                sizeChon = nut.getAttribute('data-size');
+                nutSizes.forEach(function (n) { n.classList.toggle('active', n === nut); });
+                capNhatThongTin();
+            });
+        });
+
+        anhNhos.forEach(function (a) { a.addEventListener('click', function () { chonAnh(a); }); });
+        if (anhNhos.length > 0) chonAnh(anhNhos[0]);
+
+        // Chặn gửi form khi số lượng không hợp lệ
+        var form = document.getElementById('formThemVao');
+        if (form) {
+            form.addEventListener('submit', function (e) {
+                var oSoLuong = document.getElementById('soLuong');
+                var sl = parseInt(oSoLuong.value, 10);
+                var max = oSoLuong.max ? parseInt(oSoLuong.max, 10) : Infinity;
+                if (!document.getElementById('maBienThe').value || isNaN(sl) || sl < 1 || sl > max) {
+                    e.preventDefault();
+                    alert(sl > max ? 'Chỉ còn ' + max + ' sản phẩm cho phân loại này.' : 'Vui lòng chọn màu, kích cỡ và số lượng hợp lệ.');
+                }
+            });
+        }
+
+        // Sản phẩm chỉ có một màu thì chọn sẵn màu đó
+        if (nutMaus.length === 1) nutMaus[0].click();
+    })();
+</script>

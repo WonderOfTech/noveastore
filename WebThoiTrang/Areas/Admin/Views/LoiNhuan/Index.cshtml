@@ -1,0 +1,373 @@
+﻿@using WebThoiTrang.Areas.Admin.Controllers
+@{
+    ViewBag.Title = "Thống kê lợi nhuận";
+
+    string mode = ViewBag.Mode as string ?? "month";
+    string tuNgay = ViewBag.TuNgay as string ?? "";
+    string denNgay = ViewBag.DenNgay as string ?? "";
+    bool chiHoanThanh = ViewBag.ChiHoanThanh != null && (bool)ViewBag.ChiHoanThanh;
+
+    decimal tongDoanhThu = ViewBag.TongDoanhThu != null ? (decimal)ViewBag.TongDoanhThu : 0m;
+    decimal tongGiaVon = ViewBag.TongGiaVon != null ? (decimal)ViewBag.TongGiaVon : 0m;
+    decimal tongLoiNhuan = ViewBag.TongLoiNhuan != null ? (decimal)ViewBag.TongLoiNhuan : 0m;
+    double tongTySuat = ViewBag.TongTySuatLoiNhuan != null ? (double)ViewBag.TongTySuatLoiNhuan : 0d;
+    int soDonHopLe = ViewBag.SoDonHopLe != null ? (int)ViewBag.SoDonHopLe : 0;
+    int soDonHoanThanh = ViewBag.SoDonHoanThanh != null ? (int)ViewBag.SoDonHoanThanh : 0;
+
+    int tongDonTrongKy = ViewBag.TongDonTrongKy != null ? (int)ViewBag.TongDonTrongKy : 0;
+    int soDonHuy = ViewBag.SoDonHuy != null ? (int)ViewBag.SoDonHuy : 0;
+    double tyLeHuyDon = ViewBag.TyLeHuyDon != null ? (double)ViewBag.TyLeHuyDon : 0d;
+
+    var bangTyLeHuyTheoKy = ViewBag.BangTyLeHuyTheoKy as List<TyLeHuyKyItem> ?? new List<TyLeHuyKyItem>();
+    var top5SanPhamDat = ViewBag.Top5SanPhamDatNhieuNhat as List<Top5SanPhamDatItem> ?? new List<Top5SanPhamDatItem>();
+    var dsSanPham = ViewBag.DanhSachSanPham as List<LoiNhuanSanPhamItem> ?? new List<LoiNhuanSanPhamItem>();
+    var dsDonHang = ViewBag.DanhSachDonHang as List<LoiNhuanDonHangItem> ?? new List<LoiNhuanDonHangItem>();
+
+    string chartLabelsJson = ViewBag.ChartLabelsJson as string ?? "[]";
+    string chartProfitJson = ViewBag.ChartProfitJson as string ?? "[]";
+    string chartRevenueJson = ViewBag.ChartRevenueJson as string ?? "[]";
+
+    string tenKy = mode == "year" ? "Năm" : (mode == "day" ? "Ngày" : "Tháng");
+}
+
+<div class="profit-page">
+    <div class="profit-toolbar">
+        @using (Html.BeginForm("Index", "LoiNhuan", new { area = "Admin" }, FormMethod.Get, new { @class = "profit-filter-form" }))
+        {
+            <input type="hidden" name="mode" value="@mode" />
+
+            <span class="filter-inline-label">Từ ngày:</span>
+            <input type="date" name="tuNgay" value="@tuNgay" class="profit-input" />
+
+            <span class="filter-inline-label">Đến ngày:</span>
+            <input type="date" name="denNgay" value="@denNgay" class="profit-input" />
+
+            <div class="filter-check-wrap">
+                <input id="chkChiHoanThanh" type="checkbox" name="chiHoanThanh" value="true" @(chiHoanThanh ? "checked" : "") />
+                <label for="chkChiHoanThanh">Chỉ đơn Đã hoàn thành</label>
+            </div>
+
+            <button type="submit" class="btn-search-main">
+                <i class="bi bi-funnel-fill"></i> Lọc dữ liệu
+            </button>
+            <a href="@Url.Action("Index", "LoiNhuan", new { area = "Admin" })" class="btn-reset-main">
+                <i class="bi bi-arrow-counterclockwise"></i> Đặt lại
+            </a>
+        }
+
+        <div class="profit-meta-summary">
+            Đơn hợp lệ: <strong>@soDonHopLe</strong> &bull; Hoàn thành: <strong>@soDonHoanThanh</strong>
+        </div>
+    </div>
+
+    <div class="profit-kpi-grid">
+        <div class="profit-kpi-card">
+            <div class="profit-kpi-label">Tổng lợi nhuận</div>
+            <div class="profit-kpi-val profit-val-positive">@string.Format("{0:N0} đ", tongLoiNhuan)</div>
+        </div>
+
+        <div class="profit-kpi-card blue">
+            <div class="profit-kpi-label">Tổng doanh thu</div>
+            <div class="profit-kpi-val profit-val-blue">@string.Format("{0:N0} đ", tongDoanhThu)</div>
+        </div>
+
+        <div class="profit-kpi-card amber">
+            <div class="profit-kpi-label">Tổng giá vốn</div>
+            <div class="profit-kpi-val profit-val-amber">@string.Format("{0:N0} đ", tongGiaVon)</div>
+        </div>
+
+        <div class="profit-kpi-card slate">
+            <div class="profit-kpi-label">Tỷ suất lợi nhuận</div>
+            <div class="profit-kpi-val">@tongTySuat%</div>
+        </div>
+    </div>
+
+    <div class="profit-card">
+        <div class="profit-card-head">
+            <h3>Biểu đồ lợi nhuận &amp; doanh thu theo @tenKy.ToLower()</h3>
+            <div class="mode-group">
+                <a href="@Url.Action("Index", "LoiNhuan", new { area = "Admin", mode = "day", tuNgay = tuNgay, denNgay = denNgay, chiHoanThanh = chiHoanThanh })"
+                   class="mode-link @(mode == "day" ? "active" : "")">Theo ngày</a>
+                <a href="@Url.Action("Index", "LoiNhuan", new { area = "Admin", mode = "month", tuNgay = tuNgay, denNgay = denNgay, chiHoanThanh = chiHoanThanh })"
+                   class="mode-link @(mode == "month" ? "active" : "")">Theo tháng</a>
+                <a href="@Url.Action("Index", "LoiNhuan", new { area = "Admin", mode = "year", tuNgay = tuNgay, denNgay = denNgay, chiHoanThanh = chiHoanThanh })"
+                   class="mode-link @(mode == "year" ? "active" : "")">Theo năm</a>
+            </div>
+        </div>
+        <div class="profit-chart-box">
+            <canvas id="profitChart"></canvas>
+        </div>
+    </div>
+
+    <div class="analytics-two-col">
+        <div class="analytics-panel analytics-panel--cancel">
+            <div class="analytics-panel-header">
+                <h4 class="analytics-panel-title">
+                    <i class="bi bi-x-octagon-fill" style="color:#e11d48;"></i>
+                    <span>Tỷ lệ hủy đơn</span>
+                </h4>
+                <span class="cancel-pill-summary">
+                    Tổng hủy: @soDonHuy / @tongDonTrongKy đơn (@tyLeHuyDon%)
+                </span>
+            </div>
+
+            <div class="table-card-container">
+                <table class="profit-table">
+                    <thead>
+                        <tr>
+                            <th>Kỳ (@tenKy)</th>
+                            <th style="text-align:right;">Tổng đơn</th>
+                            <th style="text-align:right;">Đơn hủy</th>
+                            <th style="text-align:right;">Hợp lệ</th>
+                            <th style="text-align:right;">Tỷ lệ hủy</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (bangTyLeHuyTheoKy.Any())
+                        {
+                            foreach (var ky in bangTyLeHuyTheoKy)
+                            {
+                                bool isHigh = ky.TyLeHuy >= 20;
+                                double barWidth = ky.TyLeHuy < 0 ? 0 : (ky.TyLeHuy > 100 ? 100 : ky.TyLeHuy);
+                                <tr>
+                                    <td><strong>@ky.KyLabel</strong></td>
+                                    <td style="text-align:right; font-weight:700;">@ky.TongDon</td>
+                                    <td style="text-align:right;" class="text-danger-bold">@ky.SoDonHuy</td>
+                                    <td style="text-align:right;" class="text-success-bold">@ky.SoDonHopLe</td>
+                                    <td style="text-align:right;">
+                                        <span class="cancel-rate-cell">
+                                            <span class="cancel-mini-bar">
+                                                <span class="cancel-mini-bar__fill @(isHigh ? "cancel-mini-bar__fill--high" : "")"
+                                                      style="width:@(barWidth.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))%;"></span>
+                                            </span>
+                                            <span class="cancel-rate-badge @(isHigh ? "cancel-rate-badge--high" : "")">
+                                                @ky.TyLeHuy%
+                                            </span>
+                                        </span>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="5" class="text-muted-empty">Chưa có dữ liệu đơn hàng.</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="analytics-panel analytics-panel--top">
+            <div class="analytics-panel-header">
+                <h4 class="analytics-panel-title">
+                    <i class="bi bi-trophy-fill" style="color:#4f46e5;"></i>
+                    <span>Top 5 sản phẩm được đặt nhiều nhất</span>
+                </h4>
+            </div>
+
+            <div class="table-card-container">
+                <table class="profit-table">
+                    <thead>
+                        <tr>
+                            <th style="width:52px; text-align:center;">Hạng</th>
+                            <th>Sản phẩm</th>
+                            <th style="text-align:right;">Lượt đặt</th>
+                            <th style="text-align:right;">SL đặt</th>
+                            <th style="text-align:right;">Doanh thu</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (top5SanPhamDat.Any())
+                        {
+                            int rank = 1;
+                            foreach (var sp in top5SanPhamDat)
+                            {
+                                string rankClass = rank == 1
+                                    ? "top-rank-badge--1"
+                                    : (rank == 2 ? "top-rank-badge--2" : (rank == 3 ? "top-rank-badge--3" : ""));
+                                <tr>
+                                    <td style="text-align:center;">
+                                        <span class="top-rank-badge @rankClass">#@rank</span>
+                                    </td>
+                                    <td class="top-product-name">@sp.TenSanPham</td>
+                                    <td style="text-align:right; font-weight:700;">@sp.SoLuotDat đơn</td>
+                                    <td style="text-align:right;" class="top-qty-highlight">@sp.TongSoLuongDat</td>
+                                    <td style="text-align:right;" class="top-rev-highlight">@string.Format("{0:N0} đ", sp.DoanhThu)</td>
+                                </tr>
+                                rank++;
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="5" class="text-muted-empty">Chưa có dữ liệu sản phẩm được đặt.</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="profit-card" style="margin-top:18px;">
+        <div class="profit-card-head">
+            <h4>Lợi nhuận theo đơn hàng</h4>
+        </div>
+        <div class="table-card-container">
+            <table class="profit-table">
+                <thead>
+                    <tr>
+                        <th style="width:80px;">Mã ĐH</th>
+                        <th>Khách hàng</th>
+                        <th>Ngày đặt</th>
+                        <th>Trạng thái</th>
+                        <th style="text-align:right;">Doanh thu</th>
+                        <th style="text-align:right;">Giá vốn</th>
+                        <th style="text-align:right;">Lợi nhuận</th>
+                        <th style="text-align:right;">Tỷ suất</th>
+                        <th style="width:155px; text-align:center;">Chứng từ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (dsDonHang.Any())
+                    {
+                        foreach (var d in dsDonHang)
+                        {
+                            <tr>
+                                <td class="col-ma-dh">#@d.MaDonHang</td>
+                                <td class="ten-nguoi-nhan">@d.TenNguoiNhan</td>
+                                <td class="ngay-dat-text">@d.NgayDatHang.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>
+                                    <span class="status-pill @(d.DaHoanThanh ? "st-da-hoan-thanh" : "st-da-xac-nhan")">
+                                        @d.TrangThaiDonHang
+                                    </span>
+                                </td>
+                                <td style="text-align:right;">@string.Format("{0:N0} đ", d.DoanhThu)</td>
+                                <td style="text-align:right;">@string.Format("{0:N0} đ", d.GiaVon)</td>
+                                <td style="text-align:right;" class="text-success-bold">@string.Format("{0:N0} đ", d.LoiNhuan)</td>
+                                <td style="text-align:right;">@d.TySuatLoiNhuan%</td>
+                                <td style="text-align:center;">
+                                    <a href="@Url.Action("Details", "DonHangs", new { area = "Admin", id = d.MaDonHang })" class="btn-detail-link">Chi tiết</a>
+                                    <a href="@Url.Action("Invoice", "DonHangs", new { area = "Admin", id = d.MaDonHang })" class="btn-detail-link">Hóa đơn</a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="9" class="text-muted-empty">Không có dữ liệu đơn hàng.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="profit-card">
+        <div class="profit-card-head">
+            <h4>Lợi nhuận theo sản phẩm</h4>
+        </div>
+        <div class="table-card-container">
+            <table class="profit-table">
+                <thead>
+                    <tr>
+                        <th>Sản phẩm</th>
+                        <th>Phân loại</th>
+                        <th style="text-align:right;">SL bán</th>
+                        <th style="text-align:right;">Doanh thu</th>
+                        <th style="text-align:right;">Giá vốn</th>
+                        <th style="text-align:right;">Lợi nhuận</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (dsSanPham.Any())
+                    {
+                        foreach (var sp in dsSanPham)
+                        {
+                            <tr>
+                                <td><strong>@sp.TenSanPham</strong></td>
+                                <td>@sp.PhanLoai</td>
+                                <td style="text-align:right;" class="text-blue-bold">@sp.SoLuongBan</td>
+                                <td style="text-align:right;">@string.Format("{0:N0} đ", sp.DoanhThu)</td>
+                                <td style="text-align:right;">@string.Format("{0:N0} đ", sp.GiaVon)</td>
+                                <td style="text-align:right;" class="text-success-bold">@string.Format("{0:N0} đ", sp.LoiNhuan)</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-muted-empty">Chưa có dữ liệu sản phẩm.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        (function () {
+            var canvas = document.getElementById("profitChart");
+            if (!canvas || typeof Chart === "undefined") return;
+
+            var labels = @Html.Raw(chartLabelsJson);
+            var profitData = @Html.Raw(chartProfitJson);
+            var revenueData = @Html.Raw(chartRevenueJson);
+
+            new Chart(canvas, {
+                type: "bar",
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: "Lợi nhuận (đ)",
+                            data: profitData,
+                            backgroundColor: "rgba(22, 163, 74, 0.82)",
+                            borderColor: "#15803d",
+                            borderWidth: 1,
+                            borderRadius: 6
+                        },
+                        {
+                            label: "Doanh thu (đ)",
+                            data: revenueData,
+                            backgroundColor: "rgba(37, 99, 235, 0.65)",
+                            borderColor: "#1d4ed8",
+                            borderWidth: 1,
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function (ctx) {
+                                    var v = ctx.parsed.y || 0;
+                                    return ctx.dataset.label + ": " + v.toLocaleString("vi-VN") + " đ";
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function (val) {
+                                    return Number(val).toLocaleString("vi-VN") + " đ";
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        })();
+    </script>
+}

@@ -1,0 +1,223 @@
+﻿@model WebThoiTrang.Areas.Admin.Models.NguoiDungChiTietVM
+@using WebThoiTrang.Helpers
+@using WebThoiTrang.Models
+@{
+    var nd = Model.NguoiDung;
+    bool laAdmin = nd.VaiTro == AuthHelper.VaiTroAdmin;
+    ViewBag.Title = "Tài khoản " + nd.TenDangNhap;
+    // Lý do không cho khóa / hạ quyền (null = được phép)
+    string lyDoKhongKhoa = Model.LaChinhMinh ? "Bạn không thể tự khóa tài khoản của chính mình."
+        : (Model.LaAdminCuoiCung ? "Đây là Admin cuối cùng đang hoạt động." : null);
+    string lyDoKhongHaQuyen = Model.LaChinhMinh ? "Bạn không thể tự hạ quyền của chính mình."
+        : (Model.LaAdminCuoiCung ? "Đây là Admin cuối cùng đang hoạt động." : null);
+}
+
+<h2>
+    @nd.HoVaTen
+    @if (laAdmin)
+    {
+        <span class="badge bg-primary fs-6 align-middle">Admin</span>
+    }
+    else
+    {
+        <span class="badge bg-secondary fs-6 align-middle">Khách hàng</span>
+    }
+    @if (!nd.TrangThai)
+    {
+        <span class="badge bg-danger fs-6 align-middle">Đã khóa</span>
+    }
+</h2>
+
+@if (TempData["ThanhCong"] != null)
+{
+    <div class="alert alert-success">@TempData["ThanhCong"]</div>
+}
+@if (TempData["Loi"] != null)
+{
+    <div class="alert alert-danger">@TempData["Loi"]</div>
+}
+@if (Model.LaChinhMinh)
+{
+    <div class="alert alert-info">Đây là tài khoản bạn đang đăng nhập.</div>
+}
+
+<p>@Html.ActionLink("Quay lại danh sách", "Index", null, new { @class = "btn btn-secondary" })</p>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Thông tin</h5>
+                <table class="table table-sm mb-0">
+                    <tr><td class="text-secondary" style="width: 40%;">Mã tài khoản</td><td>@nd.MaNguoiDung</td></tr>
+                    <tr><td class="text-secondary">Tên đăng nhập</td><td>@nd.TenDangNhap</td></tr>
+                    <tr><td class="text-secondary">Email</td><td>@nd.Email</td></tr>
+                    <tr><td class="text-secondary">Số điện thoại</td><td>@(string.IsNullOrEmpty(nd.SoDienThoai) ? "Chưa có" : nd.SoDienThoai)</td></tr>
+                    <tr><td class="text-secondary">Địa chỉ</td><td>@(string.IsNullOrEmpty(nd.DiaChi) ? "Chưa có" : nd.DiaChi)</td></tr>
+                    <tr><td class="text-secondary">Ngày tạo</td><td>@nd.NgayTao.ToString("dd/MM/yyyy HH:mm")</td></tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Mua hàng</h5>
+                <p class="mb-1">Số đơn đã đặt: <strong>@Model.SoDonHang</strong></p>
+                <p class="mb-0">Tổng chi tiêu (không tính đơn đã hủy): <strong>@Model.TongChiTieu.ToString("N0") đ</strong></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h5>Thao tác</h5>
+<div class="d-flex flex-wrap gap-2 mb-2">
+    @using (Html.BeginForm("DoiTrangThai", "NguoiDung", new { id = nd.MaNguoiDung }, FormMethod.Post, new { id = "formTrangThai", @class = "d-inline" }))
+    {
+        @Html.AntiForgeryToken()
+    }
+    @if (nd.TrangThai)
+    {
+        <button type="button" class="btn btn-outline-danger" @(lyDoKhongKhoa != null ? "disabled" : "")
+                data-bs-toggle="modal" data-bs-target="#modalXacNhan" data-form="formTrangThai"
+                data-tieude="Khóa tài khoản @nd.TenDangNhap?"
+                data-noidung="Người này sẽ không đăng nhập được nữa cho tới khi được mở khóa. Đơn hàng cũ vẫn được giữ nguyên."
+                data-nut="Khóa tài khoản" data-mau="btn-danger">
+            Khóa tài khoản
+        </button>
+    }
+    else
+    {
+        <button type="button" class="btn btn-success"
+                data-bs-toggle="modal" data-bs-target="#modalXacNhan" data-form="formTrangThai"
+                data-tieude="Mở khóa tài khoản @nd.TenDangNhap?"
+                data-noidung="Người này sẽ đăng nhập lại được bình thường."
+                data-nut="Mở khóa" data-mau="btn-success">
+            Mở khóa
+        </button>
+    }
+
+    @using (Html.BeginForm("DoiVaiTro", "NguoiDung", new { id = nd.MaNguoiDung }, FormMethod.Post, new { id = "formVaiTro", @class = "d-inline" }))
+    {
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="vaiTroMoi" value="@(laAdmin ? AuthHelper.VaiTroKhachHang : AuthHelper.VaiTroAdmin)" />
+    }
+    @if (laAdmin)
+    {
+        <button type="button" class="btn btn-outline-secondary" @(lyDoKhongHaQuyen != null ? "disabled" : "")
+                data-bs-toggle="modal" data-bs-target="#modalXacNhan" data-form="formVaiTro"
+                data-tieude="Hạ @nd.TenDangNhap xuống Khách hàng?"
+                data-noidung="Người này sẽ không vào được khu Admin nữa, có hiệu lực từ lần đăng nhập kế tiếp."
+                data-nut="Hạ quyền" data-mau="btn-warning">
+            Hạ xuống Khách hàng
+        </button>
+    }
+    else
+    {
+        <button type="button" class="btn btn-outline-primary"
+                data-bs-toggle="modal" data-bs-target="#modalXacNhan" data-form="formVaiTro"
+                data-tieude="Nâng @nd.TenDangNhap lên Admin?"
+                data-noidung="Người này sẽ có toàn quyền trong khu Admin (sản phẩm, đơn hàng, tài khoản), có hiệu lực từ lần đăng nhập kế tiếp."
+                data-nut="Nâng lên Admin" data-mau="btn-primary">
+            Nâng lên Admin
+        </button>
+    }
+</div>
+@if (nd.TrangThai && lyDoKhongKhoa != null)
+{
+    <p class="text-secondary small mb-1">Không thể khóa: @lyDoKhongKhoa</p>
+}
+@if (laAdmin && lyDoKhongHaQuyen != null)
+{
+    <p class="text-secondary small mb-1">Không thể hạ quyền: @lyDoKhongHaQuyen</p>
+}
+
+<div class="card mt-3 mb-4">
+    <div class="card-body">
+        <h5 class="card-title">Đặt lại mật khẩu</h5>
+        <p class="text-secondary small">Dùng khi khách quên mật khẩu. Hãy báo mật khẩu mới cho họ qua kênh riêng.</p>
+        @using (Html.BeginForm("DatLaiMatKhau", "NguoiDung", new { id = nd.MaNguoiDung }, FormMethod.Post, new { @class = "row g-2" }))
+        {
+            @Html.AntiForgeryToken()
+            <div class="col-md-4">
+                <input type="password" name="matKhauMoi" class="form-control" placeholder="Mật khẩu mới (từ 6 ký tự)" minlength="6" maxlength="100" required />
+            </div>
+            <div class="col-md-4">
+                <input type="password" name="xacNhanMatKhau" class="form-control" placeholder="Nhập lại mật khẩu mới" minlength="6" maxlength="100" required />
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-warning">Đặt lại mật khẩu</button>
+            </div>
+        }
+    </div>
+</div>
+
+<h5>Đơn hàng gần đây</h5>
+@if (Model.DonGanDay.Count == 0)
+{
+    <p class="text-secondary">Tài khoản này chưa có đơn hàng nào.</p>
+}
+else
+{
+    <table class="table table-bordered align-middle">
+        <thead>
+            <tr><th>Mã đơn</th><th>Ngày đặt</th><th>Tổng tiền</th><th>Thanh toán</th><th>Trạng thái</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var d in Model.DonGanDay)
+            {
+                <tr>
+                    <td>#@d.MaDonHang</td>
+                    <td>@d.NgayDatHang.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@d.TongTien.ToString("N0") đ</td>
+                    <td>@d.PhuongThucThanhToan (@d.TrangThaiThanhToan)</td>
+                    <td><span class="badge @TrangThaiDon.MauBadge(d.TrangThaiDonHang)">@TrangThaiDon.ChuanHoa(d.TrangThaiDonHang)</span></td>
+                    <td>@Html.ActionLink("Xem đơn", "Details", "DonHangs", new { id = d.MaDonHang }, new { @class = "btn btn-sm btn-info" })</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<div class="modal fade" id="modalXacNhan" tabindex="-1" aria-labelledby="modalXacNhanTieuDe" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalXacNhanTieuDe"></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-0" id="modalXacNhanNoiDung"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Quay lại</button>
+                <button type="button" class="btn" id="modalXacNhanNut"></button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        // Hộp xác nhận dùng chung: lấy nội dung từ nút vừa bấm, bấm xác nhận thì gửi form tương ứng
+        var modal = document.getElementById('modalXacNhan');
+        var nutXacNhan = document.getElementById('modalXacNhanNut');
+        var formCanGui = null;
+
+        modal.addEventListener('show.bs.modal', function (e) {
+            var nut = e.relatedTarget;
+            formCanGui = document.getElementById(nut.getAttribute('data-form'));
+            document.getElementById('modalXacNhanTieuDe').textContent = nut.getAttribute('data-tieude');
+            document.getElementById('modalXacNhanNoiDung').textContent = nut.getAttribute('data-noidung');
+            nutXacNhan.textContent = nut.getAttribute('data-nut');
+            nutXacNhan.className = 'btn ' + nut.getAttribute('data-mau');
+            nutXacNhan.disabled = false;
+        });
+
+        nutXacNhan.addEventListener('click', function () {
+            if (!formCanGui) return;
+            nutXacNhan.disabled = true;   // chống bấm 2 lần
+            formCanGui.submit();
+        });
+    </script>
+}

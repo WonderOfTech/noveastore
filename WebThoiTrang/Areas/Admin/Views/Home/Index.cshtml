@@ -1,0 +1,495 @@
+﻿@using WebThoiTrang.Models
+@using WebThoiTrang.Areas.Admin.Models
+@model TongQuanVM
+@{
+    ViewBag.Title = "Tổng quan";
+
+    var bayNgayList = (Model != null && Model.BayNgay != null)
+        ? Model.BayNgay
+        : new List<TongQuanNgayVM>();
+
+    decimal giaTriLonNhat = bayNgayList.Count > 0
+        ? bayNgayList.Max(x => x.GiaTri)
+        : 0m;
+
+    int donCho = (Model != null && Model.DemTheoTrangThai != null && Model.DemTheoTrangThai.ContainsKey(TrangThaiDon.ChoXacNhan))
+        ? Model.DemTheoTrangThai[TrangThaiDon.ChoXacNhan]
+        : 0;
+
+    var donMoiNhatList = (Model != null && Model.DonMoiNhat != null)
+        ? Model.DonMoiNhat
+        : new List<TongQuanDonVM>();
+
+    var banChayList = (Model != null && Model.BanChay != null)
+        ? Model.BanChay
+        : new List<TongQuanBanChayVM>();
+
+    var sapHetHangList = (Model != null && Model.SapHetHang != null)
+        ? Model.SapHetHang
+        : new List<TongQuanSapHetVM>();
+}
+
+<style>
+    .tq-page {
+        background: linear-gradient(180deg, #eef2ff 0%, #f8fafc 280px, #f1f5f9 100%);
+        border-radius: 14px;
+        padding: 8px 6px 14px;
+    }
+
+    .tq-header-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 16px;
+        padding: 12px 16px;
+        background: #ffffff;
+        border: 1px solid #dbeafe;
+        border-radius: 12px;
+        box-shadow: 0 4px 14px rgba(37, 99, 235, 0.06);
+    }
+
+    .tq-date-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: #eff6ff;
+        color: #1d4ed8;
+        border: 1px solid #bfdbfe;
+        font-size: 12.5px;
+        font-weight: 700;
+    }
+
+    .tq-alert-warn {
+        background: linear-gradient(90deg, #fffbeb 0%, #fef3c7 100%) !important;
+        border: 1px solid #f59e0b !important;
+        border-left: 5px solid #d97706 !important;
+        color: #78350f !important;
+        border-radius: 12px !important;
+    }
+
+    .tq-grid-4 {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 18px;
+    }
+
+    .tq-the {
+        border: 1px solid #e2e8f0;
+        border-top: 4px solid #2563eb;
+        border-left: 4px solid #2563eb;
+        background: linear-gradient(180deg, #eff6ff 0%, #ffffff 55%);
+    }
+
+        .tq-the.xanh {
+            border-top-color: #16a34a;
+            border-left-color: #16a34a;
+            background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 55%);
+        }
+
+        .tq-the.vang {
+            border-top-color: #f59e0b;
+            border-left-color: #f59e0b;
+            background: linear-gradient(180deg, #fffbeb 0%, #ffffff 55%);
+        }
+
+        .tq-the.do {
+            border-top-color: #e11d48;
+            border-left-color: #e11d48;
+            background: linear-gradient(180deg, #fff1f2 0%, #ffffff 55%);
+        }
+
+    .tq-so {
+        font-size: 1.7rem;
+        font-weight: 800;
+        line-height: 1.2;
+        margin-top: 4px;
+        color: #1d4ed8;
+    }
+
+    .tq-the.xanh .tq-so {
+        color: #15803d;
+    }
+
+    .tq-the.vang .tq-so {
+        color: #b45309;
+    }
+
+    .tq-the.do .tq-so {
+        color: #be123c;
+    }
+
+    .tq-grid-8-4 {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 16px;
+        margin-bottom: 18px;
+    }
+
+    .tq-grid-7-5 {
+        display: grid;
+        grid-template-columns: 7fr 5fr;
+        gap: 16px;
+        margin-bottom: 18px;
+    }
+
+    .tq-card {
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 12px;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+        overflow: hidden;
+    }
+
+    .tq-card-header {
+        padding: 12px 16px;
+        background: linear-gradient(90deg, #f8fafc 0%, #eff6ff 100%);
+        border-bottom: 1px solid #e2e8f0;
+        font-weight: 700;
+        color: #0f172a;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .tq-card-body {
+        padding: 16px;
+    }
+
+    .tq-bieudo {
+        display: flex;
+        align-items: flex-end;
+        gap: 12px;
+        height: 185px;
+        padding: 14px 8px 4px;
+        background: repeating-linear-gradient( to top, rgba(148, 163, 184, 0.16) 0, rgba(148, 163, 184, 0.16) 1px, transparent 1px, transparent 36px );
+        border-bottom: 2px solid #cbd5e1;
+    }
+
+    .tq-cot {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        align-items: center;
+        height: 100%;
+    }
+
+    .tq-thanh {
+        width: 100%;
+        max-width: 52px;
+        background: linear-gradient(180deg, #4f46e5 0%, #2563eb 100%);
+        border: 1px solid #1d4ed8;
+        border-radius: 6px 6px 0 0;
+        min-height: 8px;
+        box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+        transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .tq-cot:hover .tq-thanh {
+        filter: brightness(1.08);
+        transform: translateY(-2px);
+    }
+
+    .tq-nhan {
+        font-size: .8rem;
+        font-weight: 600;
+        color: #334155;
+        margin-top: 6px;
+    }
+
+    .tq-list-group {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .tq-list-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 11px 16px;
+        border-bottom: 1px solid #f1f5f9;
+        transition: background-color 0.15s ease;
+    }
+
+        .tq-list-item:hover {
+            background-color: #f8fafc;
+        }
+
+        .tq-list-item:last-child {
+            border-bottom: none;
+        }
+
+    .tq-badge-count {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 30px;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+        background: #e0e7ff;
+        color: #1e40af;
+        border: 1px solid #c7d2fe;
+    }
+
+    .tq-badge-rank {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 32px;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 800;
+        background: #dcfce7;
+        color: #15803d;
+        border: 1px solid #86efac;
+    }
+
+    @@media (max-width: 1100px) {
+        .tq-grid-4 {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .tq-grid-8-4, .tq-grid-7-5 {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @@media (max-width: 600px) {
+        .tq-grid-4 {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="tq-page">
+    <div class="tq-header-bar">
+        <div>
+            <h2 style="margin:0; font-size:20px; font-weight:800; color:#0f172a;">Tổng quan</h2>
+            <div style="font-size:12.5px; color:#64748b;">Thống kê nhanh hoạt động cửa hàng</div>
+        </div>
+        <span class="tq-date-pill">
+            <i class="bi bi-calendar3"></i> Hôm nay: @DateTime.Today.ToString("dd/MM/yyyy")
+        </span>
+    </div>
+
+    @if (donCho > 0)
+    {
+        <div class="alert tq-alert-warn" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+            <span>Có <strong>@donCho</strong> đơn hàng đang chờ xác nhận.</span>
+            <a href="@Url.Action("Index", "DonHangs", new { area = "Admin", trangThai = TrangThaiDon.ChoXacNhan })" class="btn-brand" style="height:30px; padding:0 12px; font-size:12.5px;">
+                Xử lý ngay
+            </a>
+        </div>
+    }
+
+    <div class="tq-grid-4">
+        <div class="tq-card tq-the xanh">
+            <div class="tq-card-body">
+                <div style="color:#475569; font-size:12.5px; font-weight:600;">Doanh thu (đơn đã giao)</div>
+                <div class="tq-so">@((Model?.DoanhThu ?? 0m).ToString("N0")) đ</div>
+                <div style="color:#64748b; font-size:12px; margin-top:4px;">Tháng này: @((Model?.DoanhThuThangNay ?? 0m).ToString("N0")) đ</div>
+            </div>
+        </div>
+
+        <div class="tq-card tq-the">
+            <div class="tq-card-body">
+                <div style="color:#475569; font-size:12.5px; font-weight:600;">Tổng đơn hàng</div>
+                <div class="tq-so">@(Model?.TongSoDon ?? 0)</div>
+                <div style="color:#64748b; font-size:12px; margin-top:4px;">Chờ xác nhận: @donCho</div>
+            </div>
+        </div>
+
+        <div class="tq-card tq-the vang">
+            <div class="tq-card-body">
+                <div style="color:#475569; font-size:12.5px; font-weight:600;">Sản phẩm đang bán</div>
+                <div class="tq-so">@(Model?.SoSanPhamDangBan ?? 0)</div>
+                <div style="color:#64748b; font-size:12px; margin-top:4px;">Trên tổng @(Model?.TongSoSanPham ?? 0) sản phẩm</div>
+            </div>
+        </div>
+
+        <div class="tq-card tq-the do">
+            <div class="tq-card-body">
+                <div style="color:#475569; font-size:12.5px; font-weight:600;">Khách hàng</div>
+                <div class="tq-so">@(Model?.SoKhachHang ?? 0)</div>
+                <div style="color:#64748b; font-size:12px; margin-top:4px;">Tài khoản bị khóa: @(Model?.SoTaiKhoanBiKhoa ?? 0)</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="tq-grid-8-4">
+        <div class="tq-card">
+            <div class="tq-card-header">
+                <span>Đơn đặt 7 ngày gần nhất <span style="color:#64748b; font-weight:400; font-size:12px;">(không tính đơn đã hủy)</span></span>
+            </div>
+            <div class="tq-card-body">
+                @if (bayNgayList.Count == 0 || bayNgayList.All(x => x.SoDon == 0))
+                {
+                    <p style="color:#64748b; margin:0;">Chưa có đơn hàng nào trong 7 ngày qua.</p>
+                }
+                else
+                {
+                    <div class="tq-bieudo">
+                        @foreach (var n in bayNgayList)
+                        {
+                            int phanTram = giaTriLonNhat > 0 ? (int)(n.GiaTri * 100 / giaTriLonNhat) : 0;
+                            <div class="tq-cot" title="@n.Ngay.ToString("dd/MM"): @n.SoDon đơn, @n.GiaTri.ToString("N0") đ">
+                                <small style="color:#334155; font-weight:700;">@n.SoDon</small>
+                                <div class="tq-thanh" style="height:@(phanTram)%"></div>
+                                <div class="tq-nhan">@n.Ngay.ToString("dd/MM")</div>
+                            </div>
+                        }
+                    </div>
+                    <p style="color:#64748b; font-size:12px; margin:10px 0 0;">Chiều cao cột theo giá trị đơn, số trên cột là số đơn. Rê chuột vào cột để xem chi tiết.</p>
+                }
+            </div>
+        </div>
+
+        <div class="tq-card">
+            <div class="tq-card-header">Đơn hàng theo trạng thái</div>
+            <ul class="tq-list-group">
+                @foreach (var t in TrangThaiDon.TatCa)
+                {
+                    int soLuongTt = (Model != null && Model.DemTheoTrangThai != null && Model.DemTheoTrangThai.ContainsKey(t))
+                        ? Model.DemTheoTrangThai[t]
+                        : 0;
+                    <li class="tq-list-item">
+                        <a href="@Url.Action("Index", "DonHangs", new { area = "Admin", trangThai = t })" style="text-decoration:none; color:#0f172a; font-weight:600;">
+                            @t
+                        </a>
+                        <span class="tq-badge-count">@soLuongTt</span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+
+    <div class="tq-grid-7-5">
+        <div class="tq-card">
+            <div class="tq-card-header">
+                <span>Đơn hàng mới nhất</span>
+                <a href="@Url.Action("Index", "DonHangs", new { area = "Admin" })" style="font-size:12.5px; font-weight:700; text-decoration:none;">Xem tất cả</a>
+            </div>
+            @if (donMoiNhatList.Count == 0)
+            {
+                <div class="tq-card-body" style="color:#64748b;">Chưa có đơn hàng nào.</div>
+            }
+            else
+            {
+                <div class="table-card-container" style="border:none; box-shadow:none; border-radius:0;">
+                    <table class="profit-table">
+                        <thead>
+                            <tr>
+                                <th>Mã</th>
+                                <th>Người nhận</th>
+                                <th>Ngày đặt</th>
+                                <th style="text-align:right;">Tổng tiền</th>
+                                <th>Trạng thái</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var d in donMoiNhatList)
+                            {
+                                <tr>
+                                    <td>
+                                        <a href="@Url.Action("Details", "DonHangs", new { area = "Admin", id = d.MaDonHang })" style="font-weight:700; text-decoration:none;">
+                                            #@d.MaDonHang
+                                        </a>
+                                    </td>
+                                    <td>@d.TenNguoiNhan</td>
+                                    <td>@d.NgayDatHang.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td style="text-align:right; font-weight:700;">@d.TongTien.ToString("N0") đ</td>
+                                    <td><span class="tq-badge-count">@TrangThaiDon.ChuanHoa(d.TrangThaiDonHang)</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+
+        <div class="tq-card">
+            <div class="tq-card-header">Top 5 sản phẩm bán chạy</div>
+            @if (banChayList.Count == 0)
+            {
+                <div class="tq-card-body" style="color:#64748b;">Chưa có dữ liệu bán hàng.</div>
+            }
+            else
+            {
+                <ol class="tq-list-group" style="list-style:decimal inside; padding:8px 16px;">
+                    @foreach (var s in banChayList)
+                    {
+                        <li style="display:flex; justify-content:space-between; align-items:center; padding:9px 0; border-bottom:1px solid #f1f5f9;">
+                            <div>
+                                <div style="font-weight:700; color:#0f172a;">@s.TenSanPham</div>
+                                <small style="color:#64748b;">@s.DoanhThu.ToString("N0") đ</small>
+                            </div>
+                            <span class="tq-badge-rank">@s.SoLuongBan</span>
+                        </li>
+                    }
+                </ol>
+            }
+        </div>
+    </div>
+
+    <div class="tq-card" style="margin-bottom:18px;">
+        <div class="tq-card-header">
+            <span>Biến thể sắp hết hàng <span style="color:#64748b; font-weight:400; font-size:12px;">(tồn kho ≤ @(Model?.NguongSapHet ?? 0))</span></span>
+            <span class="@(sapHetHangList.Count > 0 ? "stock-low-badge" : "tq-badge-rank")">@(Model?.SoBienTheSapHet ?? 0)</span>
+        </div>
+        @if (sapHetHangList.Count == 0)
+        {
+            <div class="tq-card-body" style="color:#15803d; font-weight:600;">Tất cả biến thể đang bán đều còn đủ hàng.</div>
+        }
+        else
+        {
+            <div class="table-card-container" style="border:none; box-shadow:none; border-radius:0;">
+                <table class="profit-table">
+                    <thead>
+                        <tr>
+                            <th>Sản phẩm</th>
+                            <th>Màu</th>
+                            <th>Size</th>
+                            <th style="text-align:right;">Tồn kho</th>
+                            <th style="text-align:right;">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var b in sapHetHangList)
+                        {
+                            <tr>
+                                <td>@b.TenSanPham</td>
+                                <td>@b.MauSac</td>
+                                <td>@b.KichCo</td>
+                                <td style="text-align:right;">
+                                    <span class="@(b.SoLuongTon == 0 ? "stock-low-badge" : "stock-warn-badge")">
+                                        @(b.SoLuongTon == 0 ? "Hết hàng" : b.SoLuongTon.ToString())
+                                    </span>
+                                </td>
+                                <td style="text-align:right;">
+                                    <a href="@Url.Action("Edit", "BienThe", new { area = "Admin", id = b.MaBienThe })" class="btn-detail-link">Nhập thêm</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            if ((Model?.SoBienTheSapHet ?? 0) > sapHetHangList.Count)
+            {
+                <div class="tq-card-body" style="padding-top:8px; padding-bottom:8px; font-size:12px; color:#64748b; border-top:1px solid #f1f5f9;">
+                    Đang hiện @sapHetHangList.Count / @(Model?.SoBienTheSapHet ?? 0) biến thể có tồn kho thấp nhất.
+                </div>
+            }
+        }
+    </div>
+
+  
+</div>

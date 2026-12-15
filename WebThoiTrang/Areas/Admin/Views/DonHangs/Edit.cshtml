@@ -1,0 +1,121 @@
+﻿@model WebThoiTrang.Models.DonHang
+
+@{
+    ViewBag.Title = "Chỉnh sửa đơn hàng #" + Model.MaDonHang;
+}
+
+<div class="admin-card">
+    <div class="admin-card-header" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
+        <div>
+            <h2 style="margin:0;font-size:20px;">Chỉnh sửa đơn hàng #@Model.MaDonHang</h2>
+            <p style="margin:4px 0 0;color:#64748b;font-size:13.5px;">Cập nhật thông tin người nhận, thanh toán và trạng thái đơn hàng</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a href="@Url.Action("Details", "DonHangs", new { area = "Admin", id = Model.MaDonHang })" class="btn-secondary" style="text-decoration:none;">
+                <i class="bi bi-eye"></i> Chi tiết
+            </a>
+            <a href="@Url.Action("Index", "DonHangs", new { area = "Admin" })" class="btn-secondary" style="text-decoration:none;">
+                <i class="bi bi-arrow-left"></i> Quay lại danh sách
+            </a>
+        </div>
+    </div>
+
+    @using (Html.BeginForm("Edit", "DonHangs", new { area = "Admin" }, FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true, "", new { @class = "text-danger", style = "margin-bottom:14px;" })
+        @Html.HiddenFor(model => model.MaDonHang)
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;">
+            <div class="form-group">
+                @Html.LabelFor(model => model.MaNguoiDung, "Tài khoản khách hàng", new { @class = "control-label" })
+                @Html.DropDownList("MaNguoiDung", null, "-- Khách vãng lai / Không gắn tài khoản --", new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.MaNguoiDung, "", new { @class = "text-danger" })
+            </div>
+
+            <div class="form-group">
+                @Html.LabelFor(model => model.TenNguoiNhan, "Người nhận", new { @class = "control-label" })
+                @Html.EditorFor(model => model.TenNguoiNhan, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.ValidationMessageFor(model => model.TenNguoiNhan, "", new { @class = "text-danger" })
+            </div>
+
+            <div class="form-group">
+                @Html.LabelFor(model => model.SoDienThoaiNhan, "Số điện thoại", new { @class = "control-label" })
+                @Html.EditorFor(model => model.SoDienThoaiNhan, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.ValidationMessageFor(model => model.SoDienThoaiNhan, "", new { @class = "text-danger" })
+            </div>
+
+            <div class="form-group">
+                @Html.LabelFor(model => model.EmailNguoiNhan, "Email nhận hóa đơn", new { @class = "control-label" })
+                @Html.EditorFor(model => model.EmailNguoiNhan, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.ValidationMessageFor(model => model.EmailNguoiNhan, "", new { @class = "text-danger" })
+            </div>
+
+            <div class="form-group" style="grid-column:1 / -1;">
+                @Html.LabelFor(model => model.DiaChiGiaoHang, "Địa chỉ giao hàng", new { @class = "control-label" })
+                @Html.EditorFor(model => model.DiaChiGiaoHang, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.ValidationMessageFor(model => model.DiaChiGiaoHang, "", new { @class = "text-danger" })
+            </div>
+
+            <div class="form-group">
+                @Html.LabelFor(model => model.TongTien, "Tổng tiền (VNĐ)", new { @class = "control-label" })
+                @Html.EditorFor(model => model.TongTien, new { htmlAttributes = new { @class = "form-control", type = "number", step = "1000", min = "0" } })
+                @Html.ValidationMessageFor(model => model.TongTien, "", new { @class = "text-danger" })
+            </div>
+
+            <div class="form-group">
+                @Html.LabelFor(model => model.PhuongThucThanhToan, "Phương thức thanh toán", new { @class = "control-label" })
+                @Html.DropDownListFor(model => model.PhuongThucThanhToan, new SelectList(new[]
+                {
+                    "COD",
+                    "Chuyển khoản ngân hàng",
+                    "Ví điện tử"
+                }, Model.PhuongThucThanhToan), "-- Chọn phương thức --", new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.PhuongThucThanhToan, "", new { @class = "text-danger" })
+            </div>
+
+            <div class="form-group">
+                @Html.LabelFor(model => model.TrangThaiThanhToan, "Trạng thái thanh toán", new { @class = "control-label" })
+                @Html.DropDownListFor(model => model.TrangThaiThanhToan, new SelectList(new[]
+                {
+                    "Chưa thanh toán",
+                    "Đã thanh toán"
+                }, Model.TrangThaiThanhToan), new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.TrangThaiThanhToan, "", new { @class = "text-danger" })
+            </div>
+
+            <div class="form-group">
+                @Html.LabelFor(model => model.TrangThaiDonHang, "Trạng thái đơn hàng", new { @class = "control-label" })
+                @Html.DropDownListFor(model => model.TrangThaiDonHang, new SelectList(new[]
+                {
+                    "Chờ xác nhận",
+                    "Đang giao hàng",
+                    "Đã hoàn thành",
+                    "Đã hủy"
+                }, Model.TrangThaiDonHang), new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.TrangThaiDonHang, "", new { @class = "text-danger" })
+            </div>
+
+            <div class="form-group">
+                @Html.LabelFor(model => model.NgayDatHang, "Ngày đặt hàng", new { @class = "control-label" })
+                @Html.TextBoxFor(model => model.NgayDatHang, "{0:yyyy-MM-ddTHH:mm}", new { @class = "form-control", type = "datetime-local" })
+                @Html.ValidationMessageFor(model => model.NgayDatHang, "", new { @class = "text-danger" })
+            </div>
+
+            <div class="form-group" style="grid-column:1 / -1;">
+                @Html.LabelFor(model => model.GhiChu, "Ghi chú", new { @class = "control-label" })
+                @Html.TextAreaFor(model => model.GhiChu, 3, 40, new { @class = "form-control" })
+                @Html.ValidationMessageFor(model => model.GhiChu, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <div style="display:flex;gap:10px;margin-top:20px;">
+            <button type="submit" class="btn-brand">
+                <i class="bi bi-check-lg"></i> Lưu thay đổi
+            </button>
+            <a href="@Url.Action("Index", "DonHangs", new { area = "Admin" })" class="btn-secondary" style="text-decoration:none;">
+                Hủy
+            </a>
+        </div>
+    }
+</div>
