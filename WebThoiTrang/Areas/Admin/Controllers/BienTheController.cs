@@ -5,7 +5,7 @@ using WebThoiTrang.Models;
 
 namespace WebThoiTrang.Areas.Admin.Controllers
 {
-    public class BienTheController : Controller
+    public class BienTheController : AdminBaseController
     {
         private WebThoiTrangEntities db = new WebThoiTrangEntities();
 

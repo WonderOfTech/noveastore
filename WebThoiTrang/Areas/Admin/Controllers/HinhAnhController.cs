@@ -9,7 +9,7 @@ using WebThoiTrang.Models;
 
 namespace WebThoiTrang.Areas.Admin.Controllers
 {
-    public class HinhAnhController : Controller
+    public class HinhAnhController : AdminBaseController
     {
         // GET: Admin/HinhAnh
 

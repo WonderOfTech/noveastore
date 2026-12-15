@@ -12,7 +12,7 @@ using WebThoiTrang.Models;
 
 namespace WebThoiTrang.Areas.Admin.Controllers
 {
-    public class DonHangsController : Controller
+    public class DonHangsController : AdminBaseController
     {
         private WebThoiTrangEntities db = new WebThoiTrangEntities();
 
